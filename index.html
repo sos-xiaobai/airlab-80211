@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="可交互的 IEEE 802.11 空口实验室：入网全流程、可点击术语卡、CSMA/CA、退避与碰撞、帧字段、OFDMA、MU-MIMO、Block Ack 滑窗与 Wi-Fi 7。" />
+  <title>AIRLAB · 802.11 空口实验室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071014'/%3E%3Cpath d='M13 38c8-17 30-17 38 0M20 44c5-10 19-10 24 0M28 51c2-4 6-4 8 0' fill='none' stroke='%2354e6d2' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/journey-security.css" />
+</head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-a" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-b" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="AIRLAB 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M7 24c5.3-11 20.7-11 26 0M12 29c3.7-7 12.3-7 16 0M18 34c1.2-2.2 2.8-2.2 4 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="14" r="2" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-type"><strong>AIRLAB</strong><small>802.11 空口实验室</small></span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#datajourney">数据怎么跑</a>
+      <a href="#air">空口竞争</a>
+      <a href="#frames">帧字段</a>
+      <a href="#multiuser">OFDMA · MIMO</a>
+      <a href="#reliability">可靠传输</a>
+      <a href="#security">加密流程</a>
+      <a href="#protocol">全流程</a>
+      <a href="#glossary" class="nav-glossary" id="glossaryNavLink" aria-haspopup="dialog">术语表</a>
+      <a href="qa.html">问答笔记</a>
+    </nav>
+
+    <div class="header-status">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>交互式教学仿真</span>
+      <span class="header-sep" aria-hidden="true"></span>
+      <span class="mono">802.11be</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================
+         HERO
+    ============================================================ -->
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-rule" aria-hidden="true"></span>
+          IEEE 802.11 · MAC + PHY · 从竞争到 Wi-Fi 7
+        </div>
+        <h1>
+          数据在 Wi-Fi 里<br />
+          怎么走，<span class="gradient-text">看清楚。</span>
+        </h1>
+        <p class="hero-lede">
+          从一个 HTTP 请求开始：看它如何被 IP/TCP 封装、加上
+          <abbr title="Medium Access Control，媒体访问控制">MAC</abbr>
+          头、加密成密文、变成
+          <abbr title="Physical Layer Protocol Data Unit，物理层协议数据单元">PPDU</abbr>，
+          在空口竞争后到达 AP，再把响应带回来。
+          <strong>每一层加了什么、下一层看到什么，都有动画和边界。</strong>
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#datajourney">
+            <span class="button-icon" aria-hidden="true">▷</span>
+            看数据怎么跑
+          </a>
+          <a class="button button-ghost" href="#security">先看加密流程 <span aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="hero-pills" aria-label="页面涵盖主题">
+          <li>数据旅程</li>
+          <li>CCMP / GCMP</li>
+          <li>EDCA</li>
+          <li>OFDMA · MIMO</li>
+          <li>Block Ack</li>
+          <li>Wi-Fi 7 / EHT</li>
+        </ul>
+        <p class="hero-footnote">
+          <span class="dot-sep" aria-hidden="true"></span>
+          动画优先；逻辑阶段与微秒时隙分开标注，机制、字段与术语按 IEEE 802.11 系列标准表述。
+        </p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="air-map" aria-label="AP 与三个 STA 的空口示意">
+          <div class="map-head">
+            <span class="map-kicker"><span class="live-dot" aria-hidden="true"></span> LIVE AIRSPACE / BSS-01</span>
+            <span class="mono">5 GHz · ch. 36</span>
+          </div>
+
+          <div class="map-scene">
+            <div class="range-ring ring-1" aria-hidden="true"></div>
+            <div class="range-ring ring-2" aria-hidden="true"></div>
+            <div class="range-ring ring-3" aria-hidden="true"></div>
+
+            <svg class="beam-lines" viewBox="0 0 620 390" aria-hidden="true" preserveAspectRatio="none">
+              <path class="beam-line line-a" d="M310 145 C250 170 195 196 142 232" />
+              <path class="beam-line line-b" d="M310 145 C378 170 435 191 486 226" />
+              <path class="beam-line line-c" d="M310 148 C315 202 310 259 305 312" />
+              <circle class="beam-pulse pulse-a" cx="206" cy="190" r="3.5" />
+              <circle class="beam-pulse pulse-b" cx="414" cy="188" r="3.5" />
+              <circle class="beam-pulse pulse-c" cx="310" cy="235" r="3.5" />
+            </svg>
+
+            <div class="node ap-node">
+              <div class="node-orbit" aria-hidden="true"></div>
+              <div class="node-chip ap-chip">
+                <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="5.5" y="9.5" width="17" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 23h9M14 20.5V23M10 6.5l2 3M18 6.5l-2 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="15" r="2.2" fill="currentColor"/></svg>
+                <div><strong>AP</strong><small>BSSID · 00:11:22:33:44:55</small></div>
+                <span class="node-tag">TX</span>
+              </div>
+            </div>
+
+            <div class="node sta-node sta-a">
+              <div class="node-chip">
+                <span class="node-letter">A</span>
+                <div><strong>STA-A</strong><small>TID 0 · BE</small></div>
+              </div>
+              <div class="sta-meter"><span></span><span></span><span></span></div>
+            </div>
+            <div class="node sta-node sta-b">
+              <div class="node-chip">
+                <span class="node-letter">B</span>
+                <div><strong>STA-B</strong><small>TID 6 · VO</small></div>
+              </div>
+              <div class="sta-meter"><span></span><span></span><span></span></div>
+            </div>
+            <div class="node sta-node sta-c">
+              <div class="node-chip">
+                <span class="node-letter">C</span>
+                <div><strong>STA-C</strong><small>TID 0 · BE</small></div>
+              </div>
+              <div class="sta-meter"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="map-chip chip-difs"><span class="chip-dot chip-dot-cyan"></span>DIFS <b>34 µs</b></div>
+            <div class="map-chip chip-backoff"><span class="chip-dot chip-dot-amber"></span>BO <b>[0…15]</b></div>
+            <div class="map-chip chip-ack"><span class="chip-dot chip-dot-green"></span>ACK <b>SIFS 后</b></div>
+          </div>
+
+          <div class="mini-air-strip" aria-hidden="true">
+            <div class="mini-track">
+              <span class="mini-marker marker-difs">AIFS</span>
+              <span class="mini-frame mini-frame-data">DATA · A → AP</span>
+              <span class="mini-marker marker-sifs">SIFS</span>
+              <span class="mini-frame mini-frame-ack">ACK</span>
+            </div>
+            <div class="mini-legend"><span>空中时间</span><span class="mono">t →</span></div>
+          </div>
+        </div>
+
+        <div class="hero-side-note">
+          <span class="note-index">FIG. 01</span>
+          <p>从应用字节到空口 ACK：802.11 只是在“最后一跳”上工作。往下看数据如何逐层封装、加密、竞争和转发。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         00 DATA JOURNEY
+    ============================================================ -->
+    <section class="section section-journey" id="datajourney">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>00</span> DATA JOURNEY</div>
+          <h2>一个 HTTP 请求，怎么穿过 Wi-Fi？</h2>
+        </div>
+        <p>
+          先看“数据的一生”：从浏览器产生一个请求，经过 IP/TCP、802.11 MAC 封装、加密、PHY 变成 PPDU，
+          在空口竞争后被 AP 接收、解密并转发，最后带着响应回来。点击节点或播放，逐段看清“这一层加了什么、下一层看到什么”。
+        </p>
+      </div>
+
+      <div class="journey-lab" id="journeyLab">
+        <div class="journey-top">
+          <div>
+            <span class="panel-label">START HERE / 从应用到空口，再回来</span>
+            <p class="journey-lede">动画按<strong>逻辑阶段</strong>推进；精确到微秒的 AIFS / BO / SIFS 时隙在 01 空口实验单独展开。</p>
+          </div>
+          <div class="journey-controls" aria-label="数据旅程播放控制">
+            <button class="journey-ctrl" type="button" id="journeyPrev" aria-label="上一阶段">←</button>
+            <button class="journey-ctrl journey-play" type="button" id="journeyPlay" aria-label="播放数据旅程">▶ 播放</button>
+            <button class="journey-ctrl" type="button" id="journeyNext" aria-label="下一阶段">→</button>
+            <button class="journey-ctrl" type="button" id="journeyReplay" aria-label="重播">↺</button>
+          </div>
+        </div>
+
+        <div class="journey-rail" id="journeyRail" role="tablist" aria-label="数据旅程节点"></div>
+
+        <div class="journey-stage">
+          <div class="journey-packet-panel">
+            <div class="journey-packet-head">
+              <span class="panel-label">当前数据单元</span>
+              <span class="journey-packet-label mono" id="journeyPacketLabel">HTTP</span>
+            </div>
+            <div class="journey-packet" id="journeyPacket" aria-live="polite"></div>
+            <p class="journey-packet-note" id="journeyPacketNote"></p>
+          </div>
+          <div class="journey-copy">
+            <div class="journey-eyebrow">
+              <span class="journey-step-count mono" id="journeyStepCount">01 / 08</span>
+              <span class="journey-node-name mono" id="journeyNodeName">应用</span>
+            </div>
+            <h3 id="journeyTitle">应用产生数据</h3>
+            <p id="journeyDesc"></p>
+            <div class="journey-actions">
+              <a class="journey-link" id="journeyLink" href="#air">在空口实验里看精确时隙 →</a>
+            </div>
+            <div class="journey-rigor" id="journeyRigor"></div>
+          </div>
+        </div>
+
+        <div class="journey-progress-row">
+          <div class="journey-progress"><i id="journeyProgress"></i></div>
+          <span class="journey-progress-label mono" id="journeyProgressLabel">逻辑阶段 1 / 8</span>
+        </div>
+        <p class="journey-footnote">
+          <strong>时间边界：</strong>这条动画不把“阶段块”当作固定微秒。真正的 DIFS / AIFS[AC] / slot / SIFS、碰撞退避与 ACK 超时，
+          都在 <a href="#air">01 空口竞争实验台</a> 用 5 GHz OFDM 参考值逐段展示。
+        </p>
+      </div>
+    </section>
+
+    <section class="fact-strip" aria-label="关键事实">
+      <div class="fact-item">
+        <span class="fact-label">接入方式</span>
+        <strong>CSMA/CA</strong>
+        <span>先听后说 · 冲突避免</span>
+      </div>
+      <div class="fact-item">
+        <span class="fact-label">Wi-Fi 6 引入</span>
+        <strong>OFDMA</strong>
+        <span>同一 PPDU，按 RU 分用户</span>
+      </div>
+      <div class="fact-item">
+        <span class="fact-label">Wi-Fi 7 / EHT</span>
+        <strong>320 MHz · 16 SS</strong>
+        <span>MRU · 4096-QAM · MLO</span>
+      </div>
+      <div class="fact-item fact-item-accent">
+        <span class="fact-label">本页原则</span>
+        <strong>先分清层面</strong>
+        <span>MAC 帧 ≠ PHY PPDU ≠ IP 包</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         01 AIR CONTENTION LAB
+    ============================================================ -->
+    <section class="section section-air" id="air">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>01</span> MEDIUM ACCESS</div>
+          <h2>空口竞争实验台</h2>
+        </div>
+        <p>
+          一个 AP、三个 STA、一根共享的时间轴。看
+          <abbr title="Clear Channel Assessment，空闲信道评估">CCA</abbr> 如何判断“空闲”，
+          <abbr title="Contention Window，竞争窗口">CW</abbr> 如何翻倍，以及 ACK 为什么能让发送方知道“刚刚撞了”。
+        </p>
+      </div>
+
+      <div class="lab-shell">
+        <div class="lab-main">
+          <div class="lab-toolbar">
+            <div class="scenario-tabs" role="tablist" aria-label="空口场景">
+              <button class="scenario-tab is-active" data-scenario="collision" role="tab" aria-selected="true">
+                <span class="scenario-no">01</span> 碰撞与退避
+              </button>
+              <button class="scenario-tab" data-scenario="normal" role="tab" aria-selected="false">
+                <span class="scenario-no">02</span> 正常竞争
+              </button>
+              <button class="scenario-tab" data-scenario="hidden" role="tab" aria-selected="false">
+                <span class="scenario-no">03</span> RTS / CTS
+              </button>
+              <button class="scenario-tab" data-scenario="edca" role="tab" aria-selected="false">
+                <span class="scenario-no">04</span> EDCA 优先级
+              </button>
+            </div>
+
+            <div class="transport-buttons">
+              <button class="icon-button" id="playBtn" aria-label="播放" title="播放">
+                <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+                <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5h3v11H6zM11 4.5h3v11h-3z" fill="currentColor"/></svg>
+              </button>
+              <button class="text-button" id="stepBtn" title="跳到下一个关键时刻">单步 <span aria-hidden="true">↦</span></button>
+              <button class="text-button" id="resetBtn" title="回到起点">重放 <span aria-hidden="true">↺</span></button>
+            </div>
+          </div>
+
+          <div class="timeline-card">
+            <div class="timeline-head">
+              <div class="timeline-scenario">
+                <span class="status-pip" aria-hidden="true"></span>
+                <span id="scenarioTitle">碰撞与退避</span>
+                <span class="timeline-sub" id="scenarioSubtitle">两个站抽到了同一时隙</span>
+              </div>
+              <div class="timeline-options">
+                <label class="speed-control" for="speedRange">速度
+                  <input id="speedRange" type="range" min="0.5" max="2.5" step="0.25" value="1" />
+                  <span class="mono" id="speedLabel">1×</span>
+                </label>
+                <button class="text-button" id="seedBtn" title="重新抽签退避随机数">重新抽签 <span aria-hidden="true">⤨</span></button>
+              </div>
+            </div>
+
+            <div class="timeline-stage" id="timelineStage">
+              <canvas id="airCanvas" aria-label="802.11 空口时序动画：AP 与 STA 的时间轴。点击报文查看字段。"></canvas>
+              <div class="canvas-tip" id="canvasTip" role="tooltip" aria-hidden="true"></div>
+              <div class="canvas-badge" id="canvasBadge">TIME <span class="mono">0 µs</span></div>
+            </div>
+
+            <div class="scrubber-row">
+              <span class="scrub-label mono">0</span>
+              <input id="timeScrub" class="scrubber" type="range" min="0" max="1000" value="0" step="1" aria-label="空口时间轴进度" />
+              <span class="scrub-label mono" id="scrubEnd">1000 µs</span>
+              <span class="time-readout mono" id="timeReadout">0 µs</span>
+            </div>
+
+            <div class="wait-board" aria-label="每个 STA 的 IFS（DIFS 或 AIFS）和 BO 等待时钟">
+              <div class="wait-board-head">
+                <div>
+                  <span class="panel-label" id="waitBoardTitle">每个 STA 的等待时钟 / AIFS + BO</span>
+                  <p>连续条是固定等待，格子是随机 slot；冻结时格子停止减少。</p>
+                </div>
+                <span class="mono" id="waitClock">t = 0 µs</span>
+              </div>
+              <div class="wait-board-legend">
+                <span><i class="wait-legend-aifs"></i><span id="waitBoardIfsLegend">AIFS：固定门限</span></span>
+                <span><i class="wait-legend-bo"></i>BO：随机 slot（9 µs/格）倒计时</span>
+                <span><i class="wait-legend-frozen"></i>冻结：信道忙</span>
+              </div>
+              <div class="wait-cards" id="waitCards"></div>
+              <p class="wait-board-foot" id="waitBoardNote"></p>
+            </div>
+
+            <div class="timeline-legend" aria-label="图例">
+              <span><i class="legend-swatch swatch-data"></i>数据 / 管理</span>
+              <span><i class="legend-swatch swatch-control"></i>控制帧</span>
+              <span><i class="legend-swatch swatch-ack"></i>ACK / BA</span>
+              <span><i class="legend-swatch swatch-collision"></i>碰撞</span>
+              <span><i class="legend-swatch swatch-nav"></i>NAV / 退避</span>
+              <span class="legend-note">虚线 = 尚未到达 / 反事实 · 点击彩色帧查看字段</span>
+            </div>
+
+            <div class="air-gap-key">
+              <div class="air-gap-key-head">
+                <span class="panel-label">空白 / 色带是什么？</span>
+                <span class="mono">只有彩色矩形才是帧</span>
+              </div>
+              <div class="air-gap-key-grid">
+                <span><i class="gap-swatch gap-swatch-access"></i><strong><button type="button" class="term-link" data-term="difs">DIFS</button> / <button type="button" class="term-link" data-term="aifs">AIFS</button></strong><small>DCF 用 DIFS；EDCA 用 AIFS</small></span>
+                <span><i class="gap-swatch gap-swatch-backoff"></i><strong><button type="button" class="term-link" data-term="backoff">BO 退避</button></strong><small>随机计时，遇忙冻结</small></span>
+                <span><i class="gap-swatch gap-swatch-sifs"></i><strong><button type="button" class="term-link" data-term="sifs">SIFS</button></strong><small>ACK / CTS / BA 插队</small></span>
+                <span><i class="gap-swatch gap-swatch-timeout"></i><strong>ACK 超时</strong><small>等不到确认的失败窗口</small></span>
+                <span><i class="gap-swatch gap-swatch-nav"></i><strong><button type="button" class="term-link" data-term="nav">NAV</button></strong><small>虚拟占用，不是物理帧</small></span>
+              </div>
+              <p class="air-gap-note">EDCA 的 QoS 差异主要来自 <strong>AIFS + CW</strong>，发生在“开始竞争”之前；SIFS 则发生在已经获得 TXOP 的帧交换内部。两者不是同一个等待。</p>
+              <p class="air-gap-mode" id="airGapMode">当前场景：DCF / DIFS</p>
+
+              <div class="air-start-note">
+                <div class="air-start-note-head">
+                  <strong>为什么碰撞/正常/RTS 场景开头是 34 µs？</strong>
+                  <span class="mono">不是协议常量</span>
+                </div>
+                <p>这三个场景使用传统 <strong>DCF</strong>，从“信道刚刚空闲”开始，并使用 <strong>5 GHz OFDM 参考值</strong>：SIFS = 16 µs，slot = 9 µs。DIFS = SIFS + 2 × slot，所以是 16 + 18 = 34 µs。EDCA 场景则改用 AIFS。</p>
+                <p class="air-start-offset"><strong>但 34 µs 不是帧开始发送的时刻。</strong>它只表示 DIFS 结束、退避可以开始。真正的帧还要再加随机 BO：例如 BO=2 时，发送时刻是 34 + 2×9 = 52 µs。页面的碰撞场景里，A/B 正是到 52 µs 才发 DATA。</p>
+                <div class="air-ifs-table">
+                  <div><span>DIFS</span><code>SIFS + 2 × slot</code><b>34 µs</b><small>传统 DCF</small></div>
+                  <div><span>AIFS[VO]</span><code>SIFS + 2 × slot</code><b>34 µs</b><small>EDCA，AIFSN=2</small></div>
+                  <div><span>AIFS[BE]</span><code>SIFS + 3 × slot</code><b>43 µs</b><small>EDCA，AIFSN=3</small></div>
+                </div>
+                <p class="air-start-warning"><strong>数值相同，概念不同：</strong>DIFS 是传统 DCF 的竞争前间隔；AIFS[VO] 是 EDCA 语音接入类别的仲裁间隔。换一个 PHY（例如 2.4 GHz 802.11b）或换 AIFSN/CW 参数，这些数字都会变。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="underlab-note">
+            <span class="source-pill">标准机制</span>
+            <p>
+              非 QoS 的 DCF 在空闲
+              <abbr title="DCF Interframe Space，DCF 帧间间隔">DIFS</abbr>
+              后再退避；开启 WMM/EDCA 后，每个接入类别用自己的
+              <abbr title="Arbitration Interframe Space，仲裁帧间间隔">AIFS</abbr>。
+              退避计数器只在信道空闲时按 slot 递减，遇到占用就冻结。
+              <strong>本页 34 µs 只是 5 GHz OFDM 参考，不是所有 PHY / 所有网络的固定值。</strong>
+            </p>
+          </div>
+
+          <div class="observer-note">
+            <span class="source-pill">STA-C 视角</span>
+            <p><strong>旁观 STA 不是全知的。</strong>它不会收到“A/B 碰撞”或“AP ACK 超时”的通知，只看到信道忙/空闲；然后按当前场景的 DIFS（DCF）或 AIFS（EDCA） + 剩余 BO 继续竞争。日志和“ACK 超时”色带是给学习者的全知视角。真正等 ACK 的是发送方 A/B；AP 不会因为“等 ACK 超时”而发通知。</p>
+          </div>
+
+          <div class="rts-note">
+            <span class="source-pill">RTS/CTS 边界</span>
+            <p><strong>碰撞场景故意没有启用 RTS/CTS。</strong>RTS 本身也要先等 DIFS + BO 才能发（EDCA 场景则用 AIFS）；CTS 是 AP 在收到 RTS 后于 SIFS 回应的控制帧，不需要再单独竞争。RTS/CTS 是可选的碰撞避免机制，能降低隐藏节点碰撞和碰撞代价，但 RTS 自己也可能碰撞，不是零碰撞保证。</p>
+          </div>
+
+          <details class="air-anatomy" open>
+            <summary>四个场景的空口顺序：从等待到 ACK</summary>
+            <div class="air-anatomy-grid">
+              <div><span class="air-anatomy-no">01</span><strong>碰撞与退避</strong><p>DIFS 34 µs → BO 2/2/5 → DATA A+B（重叠）→ 发送方 ACK 超时 → 新 DIFS 34 µs → 新 BO → DATA C → SIFS → ACK。A/B 不是“看见碰撞”，是等不到 ACK；C 也不需要在时间轴上知道碰撞。</p></div>
+              <div><span class="air-anatomy-no">02</span><strong>正常竞争</strong><p>DIFS → 各自 BO → A 先归零 → DATA A → SIFS → ACK。B/C 的 BO 在 A 占用期间冻结，之后要重新等自己的 DIFS。</p></div>
+              <div><span class="air-anatomy-no">03</span><strong>RTS / CTS</strong><p>DIFS → BO → RTS → SIFS → CTS → SIFS → DATA → SIFS → ACK。C 听不到 A 的 RTS，但能听到 AP 的 CTS，并用 NAV 闭嘴。</p></div>
+              <div><span class="air-anatomy-no">04</span><strong>EDCA</strong><p>AIFS[VO]=34 µs < AIFS[BE]=43 µs → 各自 BO → VO DATA → SIFS → ACK。ACK 结束后，BE 还要再等 AIFS[BE]=43 µs，才从剩余 BO 继续；QoS 只是改变竞争参数，不取消 ACK。<strong>如果 VO 持续有数据并反复赢得竞争，BE 可能长期甚至无限期拿不到 TXOP；EDCA 本身没有硬公平保证。</strong></p></div>
+            </div>
+            <p class="air-anatomy-foot">注：这些 µs 是常见 5 GHz OFDM 参考；彩色帧的宽度包含整个 PPDU，不等同于 MAC 帧的字节长度。MU/BA 实验为了阅读把时间轴压缩得更多。</p>
+          </details>
+        </div>
+
+        <aside class="lab-side" aria-label="实时状态与事件">
+          <div class="side-block state-block">
+            <div class="block-kicker">
+              <span class="state-chip" id="stateChip"><span class="status-pip"></span><span id="statePhase">空闲</span></span>
+              <span class="side-meta mono" id="stateTime">t = 0 µs</span>
+            </div>
+            <h3 id="stateTitle">信道空闲</h3>
+            <p id="stateDesc">所有站都在听。空闲持续超过帧间间隔后，退避计时才开始。</p>
+            <div class="state-formula" id="stateFormula">DIFS = SIFS + 2 × slot = 16 + 18 = 34 µs · 5 GHz OFDM 参考</div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric">
+              <span>竞争窗口</span>
+              <strong id="metricCw">15</strong>
+              <small>CWmin</small>
+            </div>
+            <div class="metric">
+              <span>剩余退避</span>
+              <strong id="metricBackoff">—</strong>
+              <small>slots</small>
+            </div>
+            <div class="metric">
+              <span>重试次数</span>
+              <strong id="metricRetry">0</strong>
+              <small>retry</small>
+            </div>
+            <div class="metric">
+              <span>时隙</span>
+              <strong id="metricSlot">9</strong>
+              <small>µs · 5 GHz</small>
+            </div>
+          </div>
+
+          <div class="side-block selected-block">
+            <div class="block-kicker">
+              <span class="block-label">选中的空口报文</span>
+              <span class="side-meta" id="selectedTag">未选择</span>
+            </div>
+            <div id="selectedFrame" class="selected-content">
+              <p class="muted">点击时间轴上的彩色帧，查看 Frame Control、地址与用途。</p>
+            </div>
+            <button class="link-button" id="openFrameBtn" disabled>在「帧字段」中打开 <span aria-hidden="true">↗</span></button>
+          </div>
+
+          <div class="side-block log-block">
+            <div class="block-kicker">
+              <span class="block-label">事件记录</span>
+              <span class="side-meta mono" id="logCount">0 / 0</span>
+            </div>
+            <ol class="event-log" id="eventLog" aria-live="polite"></ol>
+          </div>
+        </aside>
+      </div>
+
+      <div class="learn-strip">
+        <article class="learn-card">
+          <span class="learn-index">A</span>
+          <h3>先听后说，不是先到先得</h3>
+          <p>CCA 检测到空闲，才允许进入竞争；一旦检测到其他 PPDU，退避计数冻结，避免在别人说话时继续倒数。</p>
+          <span class="learn-tag">载波侦听</span>
+        </article>
+        <article class="learn-card">
+          <span class="learn-index">B</span>
+          <h3>碰撞不是被“看见”的</h3>
+          <p>发送方通常不能在空中直接检测碰撞。它靠 <em>ACK 超时</em> 推断失败，并以更大的 CW 重新抽签。</p>
+          <span class="learn-tag">冲突避免</span>
+        </article>
+        <article class="learn-card">
+          <span class="learn-index">C</span>
+          <h3>SIFS 让确认插队</h3>
+          <p>SIFS 远短于 DIFS/AIFS，因此 ACK、CTS、Block Ack 能在其他站开始竞争前优先获得空口。</p>
+          <span class="learn-tag">帧间间隔</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         02 FRAME ANATOMY
+    ============================================================ -->
+    <section class="section section-frames" id="frames">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>02</span> MAC FRAME FORMAT</div>
+          <h2>一帧的解剖</h2>
+        </div>
+        <p>
+          先把它当作一串有地址的“信封”：<strong>Frame Control</strong> 说明这是什么帧，
+          Duration 预约空口，三个地址随 To DS / From DS 变化，
+          Sequence Control 支持排序与重传，最后由 FCS 兜底。
+        </p>
+      </div>
+
+      <div class="frame-workbench">
+        <div class="frame-tabs-wrap">
+          <div class="frame-tabs" id="frameTabs" role="tablist" aria-label="帧类型">
+            <button class="frame-tab is-active" data-frame="qos" role="tab" aria-selected="true">QoS Data</button>
+            <button class="frame-tab" data-frame="ack" role="tab" aria-selected="false">ACK</button>
+            <button class="frame-tab" data-frame="rts" role="tab" aria-selected="false">RTS</button>
+            <button class="frame-tab" data-frame="blockack" role="tab" aria-selected="false">Block Ack</button>
+            <button class="frame-tab" data-frame="trigger" role="tab" aria-selected="false">Trigger</button>
+            <button class="frame-tab" data-frame="beacon" role="tab" aria-selected="false">Beacon</button>
+          </div>
+          <span class="frame-tab-hint">点击任意字段查看含义</span>
+        </div>
+
+        <div class="frame-header">
+          <div class="frame-heading">
+            <div class="frame-kicker">
+              <span class="type-badge" id="frameTypeBadge">DATA</span>
+              <span class="mono" id="frameSubtype">subtype 8 · QoS Data</span>
+            </div>
+            <h3 id="frameTitle">QoS Data · STA → AP</h3>
+            <p id="frameSummary">上行单播数据帧，To DS = 1；接收方在 SIFS 后回 ACK（或按协议使用 Block Ack）。</p>
+          </div>
+          <div class="frame-length-card">
+            <span>示例总长</span>
+            <strong id="frameLength">— B</strong>
+            <small id="frameLengthDetail">含 FCS</small>
+          </div>
+        </div>
+
+        <div class="field-ribbon-label">
+          <span>帧结构 · 点击字段</span>
+          <span class="mono" id="fieldRibbonLength">—</span>
+        </div>
+        <div class="field-ribbon" id="fieldRibbon" role="group" aria-label="802.11 帧字段结构"></div>
+
+        <div class="frame-explain-grid">
+          <div class="hex-panel">
+            <div class="panel-label-row">
+              <span class="panel-label">BYTE VIEW / 字节视图</span>
+              <span class="panel-hint">小端字段按空口字节顺序展示</span>
+            </div>
+            <div class="hex-dump" id="hexDump"></div>
+            <p class="panel-note" id="hexNote"></p>
+
+            <div class="fc-panel">
+              <div class="panel-label-row">
+                <span class="panel-label">FRAME CONTROL / 16 位</span>
+                <span class="mono panel-hint" id="fcValue">0x0000</span>
+              </div>
+              <div class="fc-bits" id="fcBits"></div>
+              <p class="panel-note" id="fcNote">位序按 Frame Control 的逻辑字段展示；空口传输时每个 octet 低位先发。</p>
+            </div>
+          </div>
+
+          <div class="field-detail-panel" id="fieldDetail">
+            <div class="detail-placeholder">
+              <span class="detail-crosshair" aria-hidden="true">⌖</span>
+              <h3>选一个字段</h3>
+              <p>上面的彩色字段和字节都可以点击。右侧会解释它为什么存在、值代表什么，以及常见的误读。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-table-section">
+          <div class="panel-label-row">
+            <span class="panel-label">FIELD INDEX / 完整字段表</span>
+            <span class="panel-hint" id="fieldCount">—</span>
+          </div>
+          <div class="field-table" id="fieldTable"></div>
+        </div>
+
+        <div class="frame-footnotes">
+          <div class="footnote-card">
+            <span class="source-pill">地址规则</span>
+            <p>To DS / From DS 两位决定 Addr1–Addr3 各是谁；两者都为 1 时才会出现第四个地址。不要把“DA 永远在同一个位置”当作规则。</p>
+          </div>
+          <div class="footnote-card">
+            <span class="source-pill">常见误读</span>
+            <p>ACK 没有帧体、没有序列号，也不需要 Addr2/Addr3；它只在 SIFS 后确认刚刚那一帧。Block Ack 才用位图一次确认一批 MPDU。</p>
+          </div>
+          <div class="footnote-card">
+            <span class="source-pill">安全边界</span>
+            <p>示例为明文 MAC 帧。启用 CCMP/GCMP 后，Protected Frame 位置 1，帧体会被加密，但 MAC 头字段仍在空口可见。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="address-matrix">
+        <div class="subhead">
+          <div>
+            <div class="section-index"><span>02.1</span> ADDRESS LOGIC</div>
+            <h3>三个地址，四种情况</h3>
+          </div>
+          <p>基础设施 BSS 里最常见的是前两行；AP 之间 WDS 或特殊转发场景才会出现四地址。</p>
+        </div>
+        <div class="address-cards">
+          <article class="address-card is-featured">
+            <div class="address-card-head"><span class="mono">ToDS=1 · FromDS=0</span><span class="mini-badge">STA → AP</span></div>
+            <div class="address-pill-row"><span>Addr1</span><b>BSSID / AP</b><span>Addr2</span><b>SA</b><span>Addr3</span><b>DA</b></div>
+            <p>站点发给 AP。AP 是接收者，因此 RA/BSSID 在第一位；最终目的地 DA 在第三位。</p>
+          </article>
+          <article class="address-card">
+            <div class="address-card-head"><span class="mono">ToDS=0 · FromDS=1</span><span class="mini-badge">AP → STA</span></div>
+            <div class="address-pill-row"><span>Addr1</span><b>DA</b><span>Addr2</span><b>BSSID / AP</b><span>Addr3</span><b>SA</b></div>
+            <p>AP 发给站点。帧先到达站点，所以 DA 在第一位；源地址 SA 仍在第三位。</p>
+          </article>
+          <article class="address-card">
+            <div class="address-card-head"><span class="mono">ToDS=1 · FromDS=1</span><span class="mini-badge">四地址</span></div>
+            <div class="address-pill-row"><span>Addr1</span><b>RA</b><span>Addr2</span><b>TA</b><span>Addr3</span><b>DA</b><span>Addr4</span><b>SA</b></div>
+            <p>WDS / 特殊桥接等场景。多出的第四个地址承载原始服务集之外的源地址。</p>
+          </article>
+          <article class="address-card">
+            <div class="address-card-head"><span class="mono">ACK / CTS / BA</span><span class="mini-badge">控制帧</span></div>
+            <div class="address-pill-row"><span>Addr1</span><b>RA</b><span>Addr2</span><b>BA 才有 TA</b><span>Addr3</span><b>—</b></div>
+            <p>ACK/CTS 只有一个 RA，没有帧体和 Sequence Control；Block Ack 则另有 TA、BA Control、Starting Sequence 与位图。控制帧也不能一概而论。</p>
+          </article>
+        </div>
+        <p class="matrix-note">
+          <span class="mono">注</span>
+          Addr1 总是当前空口上的接收者（RA）；Addr2 通常是发送者（TA）。管理帧一般使用 Addr1=DA、Addr2=SA、Addr3=BSSID。
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         03 OFDMA × MIMO
+    ============================================================ -->
+    <section class="section section-multiuser" id="multiuser">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>03</span> MULTI-USER</div>
+          <h2>OFDMA × MU-MIMO 调度台</h2>
+        </div>
+        <p>
+          两个维度别混：<strong>OFDMA 分频率</strong>，把信道切成
+          <abbr title="Resource Unit，资源单元">RU</abbr>；
+          <strong>MU-MIMO 分空间</strong>，让多组数据在同一频率上沿不同空间流并行。
+          Wi-Fi 6 引入 OFDMA；Wi-Fi 7 把它扩展成更大的频宽和更灵活的多 RU。
+          上行 OFDMA 由 Trigger 触发，下行 OFDMA 则由 AP 直接发 EHT MU PPDU。
+          四个模式共用一条可播放、单步、重播、调速和拖动的时间轴；下方字段面板解释当前阶段。
+        </p>
+      </div>
+
+      <div class="layer-callout">
+        <div class="layer-callout-item">
+          <span class="layer-glyph">ƒ</span>
+          <div><strong>OFDMA</strong><p>同一时间，不同子载波组 → 不同 STA。调度单位是 RU。</p></div>
+        </div>
+        <div class="layer-callout-divider" aria-hidden="true">×</div>
+        <div class="layer-callout-item">
+          <span class="layer-glyph">⇈</span>
+          <div><strong>MU-MIMO</strong><p>同一时间、同一频率，不同空间流 → 不同 STA。调度单位是空间流。</p></div>
+        </div>
+        <div class="layer-callout-note">两者可以叠加，但受信道信息、终端能力和标准约束。</div>
+      </div>
+
+      <div class="mu-shell">
+        <div class="mu-controls">
+          <div class="control-group">
+            <span class="control-label">演示模式</span>
+            <div class="segmented-control" id="muMode" role="group" aria-label="多用户模式">
+              <button class="segmented is-active" data-mu-mode="ofdma">OFDMA·UL</button>
+              <button class="segmented" data-mu-mode="ofdma-dl">OFDMA·DL</button>
+              <button class="segmented" data-mu-mode="mimo">MU-MIMO</button>
+              <button class="segmented" data-mu-mode="hybrid">叠加</button>
+            </div>
+            <small class="control-hint">UL 用 Trigger；DL 直接发 EHT MU PPDU</small>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">信道宽度</span>
+            <div class="width-buttons" id="muWidth" role="group" aria-label="信道宽度">
+              <button data-width="20">20</button>
+              <button data-width="40">40</button>
+              <button class="is-active" data-width="80">80</button>
+              <button data-width="160">160</button>
+              <button data-width="320" class="width-320">320<span class="tiny">6 GHz</span></button>
+            </div>
+          </div>
+
+          <div class="control-group" id="muStationGroup">
+            <span class="control-label">参与用户</span>
+            <div class="station-toggle-row" id="muStations">
+              <button class="station-toggle is-active" data-station="A" aria-pressed="true"><i class="sta-color sta-a-color"></i>STA-A</button>
+              <button class="station-toggle is-active" data-station="B" aria-pressed="true"><i class="sta-color sta-b-color"></i>STA-B</button>
+              <button class="station-toggle is-active" data-station="C" aria-pressed="true"><i class="sta-color sta-c-color"></i>STA-C</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="switch-row" for="mruToggle">
+              <span>
+                <span class="control-label">EHT Multi-RU</span>
+                <small>让一个 STA 占用多个不连续 RU（Wi-Fi 7）</small>
+              </span>
+              <span class="switch">
+                <input id="mruToggle" type="checkbox" />
+                <span class="switch-track" aria-hidden="true"><span></span></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="control-actions">
+            <button class="text-button" id="muResetBtn">恢复默认配置 ↺</button>
+          </div>
+          <small class="control-hint">更改模式、带宽或用户会重置时间轴，但不会影响空口竞争实验。</small>
+
+          <div class="control-footnote">
+            <span class="source-pill">教学示意</span>
+            <p>RU 宽度、位置与组合的实际分配由 AP 调度，分别通过 Trigger（上行）或 EHT-SIG（下行）指示；这里用可读的简化布局展示机制，不替代标准中的 RU Allocation 表。</p>
+          </div>
+        </div>
+
+        <div class="mu-stage">
+          <div class="mu-stage-head">
+            <div>
+              <span class="stage-kicker" id="muStageKicker">UPLINK OFDMA</span>
+              <h3 id="muStageTitle">Trigger → 多用户并行 → Multi-STA BA</h3>
+            </div>
+            <div class="stage-chips">
+              <span class="info-chip" id="muModeChip">OFDMA · UL</span>
+              <span class="info-chip" id="muDirChip">UL</span>
+              <span class="info-chip" id="muWidthChip">80 MHz</span>
+            </div>
+          </div>
+
+          <div class="frame-timeline" id="muFrameTimeline" aria-label="OFDMA / MU-MIMO 空口时序"></div>
+
+          <div class="timeline-transport" id="muTransport">
+            <button class="icon-button" id="muPlayBtn" aria-label="播放" title="播放">
+              <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5h3v11H6zM11 4.5h3v11h-3z" fill="currentColor"/></svg>
+            </button>
+            <button class="text-button" id="muPrevBtn">‹ 上一阶段</button>
+            <button class="text-button" id="muNextBtn">单步 ›</button>
+            <button class="text-button" id="muReplayBtn">重播 ↺</button>
+            <label class="speed-control" for="muSpeedRange">速度
+              <input id="muSpeedRange" type="range" min="0.5" max="2.5" step="0.25" value="0.75" />
+              <span class="mono" id="muSpeedLabel">0.75×</span>
+            </label>
+            <input id="muScrub" class="scrubber" type="range" min="0" max="9" step="0.01" value="0" aria-label="多用户空口时序进度" />
+            <span class="transport-time mono" id="muTimeReadout">0.0 s / 9.0 s</span>
+          </div>
+          <p class="timeline-hint">单步 = 跳到下一阶段；彩色块才是帧，空白/虚线是间隔。AIFS、SIFS、处理/留白已分开标注；时间轴长度是压缩示意，不是抓包 µs。</p>
+
+          <details class="timeline-anatomy" open>
+            <summary>逐段解析：这一时间轴上每个帧和空口间隔</summary>
+            <div class="timeline-segments" id="muSegments"></div>
+          </details>
+
+          <div class="spectrum-panel" id="spectrumPanel">
+            <div class="spectrum-head">
+              <span class="mono">FREQUENCY / RU</span>
+              <span class="mono" id="spectrumWidthLabel">80 MHz</span>
+            </div>
+            <div class="ru-strip" id="ruStrip" aria-label="RU 频率分配示意"></div>
+            <div class="ru-scale"><span>低频</span><span>子载波 / 频率 →</span><span>高频</span></div>
+            <div class="ru-legend" id="ruLegend"></div>
+          </div>
+
+          <div class="spatial-panel" id="spatialPanel">
+            <div class="spatial-head">
+              <span class="mono">SPATIAL STREAMS</span>
+              <span class="mono" id="spatialCount">3 SS</span>
+            </div>
+            <div class="spatial-rows" id="spatialRows"></div>
+            <div class="spatial-note" id="spatialNote">MU-MIMO 需要 AP 获得足够的信道状态信息；空间流不是凭空增加的带宽。</div>
+          </div>
+
+          <div class="mu-stage-caption" id="muStageCaption">
+            <span class="caption-mark" aria-hidden="true">▸</span>
+            <span>OFDMA 的关键不在“频率更宽”，而在“同一轮空口竞争服务多个用户”，于是小包不必逐个排队。</span>
+          </div>
+        </div>
+
+        <aside class="mu-explain">
+          <div class="stage-inspector" id="muInspector">
+            <div class="stage-inspector-head">
+              <span class="phase-pill" id="muPhasePill">阶段 1 / 3</span>
+              <span class="mono" id="muPhaseTime">0.0–1.8 s</span>
+            </div>
+            <h4 id="muPhaseTitle">AP 先竞争，再发 Trigger</h4>
+            <p id="muPhaseDesc">AP 用 EDCA 赢得 TXOP，然后用 Trigger 指定每个 STA 的 RU、MCS 和空间流。</p>
+            <div class="stage-field-grid" id="muPhaseFields"></div>
+            <div class="stage-inspector-foot">
+              <span class="source-pill" id="muPhaseSource">802.11ax Trigger</span>
+              <span class="stage-hint">点击时间轴帧块、上一步/下一步或拖动进度条，都能回看这一阶段。</span>
+            </div>
+          </div>
+
+          <div class="explain-block">
+            <div class="block-kicker"><span class="block-label">技术原理速览</span><span class="side-meta mono" id="muExplainTag">HE / EHT</span></div>
+            <h3 id="muTitle">同一次 PPDU，切成多块频率资源</h3>
+            <p id="muDesc">AP 先竞争信道；如果是上行，它发送 Trigger 帧，把 RU、MCS、空间流等分配写进 User Info。被点名的 STA 在 SIFS 后同时发送，AP 用 Multi-STA BA 一次确认。</p>
+            <ul class="mini-facts" id="muFacts">
+              <li>OFDMA 于 802.11ax（Wi-Fi 6）引入，不是 Wi-Fi 7 新发明的。</li>
+              <li>Wi-Fi 7 将 OFDMA 扩展到 320 MHz，并支持 Multi-RU。</li>
+              <li>Trigger 是控制帧；TB PPDU 是上行数据 PPDU。</li>
+            </ul>
+          </div>
+          <div class="metric-strip vertical">
+            <div><span>子载波间距</span><strong>78.125 kHz</strong><small>HE / EHT OFDMA</small></div>
+            <div><span>典型 RU 尺寸</span><strong>26 → 996</strong><small>tones；320 MHz 用 4×996</small></div>
+            <div><span>Wi-Fi 7 上限</span><strong>16 SS</strong><small>空间流；终端能力另计</small></div>
+          </div>
+          <div class="callout-small">
+            <span class="callout-label">别混淆</span>
+            <p>RU 是频率资源的单位；空间流是空间资源的单位。两者可以分配，但并非同一个维度。</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ppdu-card">
+        <div class="ppdu-head">
+          <div>
+            <div class="section-index"><span>03.1</span> PHY PPDU</div>
+            <h3>再往外一层：PPDU 前导长什么样</h3>
+            <p>MAC 帧会被装进 PHY 的 PPDU。Wi-Fi 7 的 EHT PPDU 先放传统前导保证共存，再用 U-SIG / EHT-SIG 告诉接收者如何解析后面的数据。</p>
+          </div>
+          <div class="segmented-control ppdu-tabs" id="ppduTabs" role="group" aria-label="PPDU 类型">
+            <button class="segmented is-active" data-ppdu="mu">EHT MU</button>
+            <button class="segmented" data-ppdu="su">EHT SU</button>
+            <button class="segmented" data-ppdu="tb">EHT TB</button>
+          </div>
+        </div>
+        <div class="ppdu-body">
+          <div class="ppdu-bar-wrap">
+            <div class="ppdu-bar" id="ppduBar"></div>
+            <div class="ppdu-bar-caption" id="ppduCaption">MU PPDU 的 EHT-SIG 同时携带公共字段和用户字段，告知每个 STA 的 RU 和 MCS。</div>
+          </div>
+          <div class="ppdu-detail" id="ppduDetail"></div>
+        </div>
+        <div class="ppdu-footnote">
+          <p><strong>TB 为什么少一个 EHT-SIG？</strong>上行触发传输的 RU/MCS 等调度信息已经由 AP 的 Trigger 帧给出，STA 发送的 TB PPDU 不必再用 EHT-SIG 重复一遍完整的用户分配。U-SIG 仍然存在。</p>
+          <span class="source-pill">标准机制</span>
+        </div>
+      </div>
+
+      <div class="wifi7-block">
+        <div class="wifi7-head">
+          <div>
+            <div class="section-index"><span>03.2</span> WI-FI 7 / 802.11be</div>
+            <h3>Wi-Fi 7 不只是“更快的 OFDMA”</h3>
+          </div>
+          <p>EHT（Extremely High Throughput，极高吞吐）把“更宽、更高阶、更灵活、更多链路”叠在一起；但每一项都有适用条件。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-icon">320</span><span class="mini-badge">PHY</span></div>
+            <h4>320 MHz 与打孔</h4>
+            <p>最宽 320 MHz，主要依赖 6 GHz 频谱。若某 20 MHz 子信道被占用，可用 preamble puncturing 跳过它，而不是整条宽信道退回不用。</p>
+            <div class="mini-channel" aria-hidden="true">
+              <span></span><span></span><span class="punctured"></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <small>实际可用带宽受法规与 AP 能力约束。</small>
+          </article>
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-icon">4K</span><span class="mini-badge">QAM</span></div>
+            <h4>4096-QAM</h4>
+            <p>每个 OFDM 子载波可承载 12 bit，而 1024-QAM 是 10 bit。代价是星座点更密，对 EVM / SNR 更苛刻，通常需要良好信道与较少空间流。</p>
+            <div class="constellation" aria-hidden="true" id="qamConstellation"></div>
+            <small>“峰值速率”是上限，不是日常速率。</small>
+          </article>
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-icon">RU⁺</span><span class="mini-badge">OFDMA</span></div>
+            <h4>Multi-RU（MRU）</h4>
+            <p>Wi-Fi 6 通常把每个 STA 限制在一个 RU；Wi-Fi 7 允许把多个 RU 分给同一 STA，以更灵活地利用碎片频谱。</p>
+            <div class="mini-mru" aria-hidden="true"><span>A</span><span class="gap"></span><span>A</span><span>B</span><span>A</span></div>
+            <small>多 RU 组合仍受标准限制，非任意拼接。</small>
+          </article>
+          <article class="feature-card">
+            <div class="feature-top"><span class="feature-icon">16</span><span class="mini-badge">MIMO</span></div>
+            <h4>16 空间流与 MU-MIMO</h4>
+            <p>802.11be 将空间流上限推进到 16。MU-MIMO 能在同一时频资源上用不同空间流服务多个用户，但需要可靠的信道状态信息（CSI）。</p>
+            <div class="mini-ss" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span class="ss-plus">+13</span></div>
+            <small>AP 能力 ≠ 终端能力；实际流数取两端与信道的最小值。</small>
+          </article>
+          <article class="feature-card feature-card-wide">
+            <div class="feature-top"><span class="feature-icon">MLO</span><span class="mini-badge">MAC + PHY</span></div>
+            <h4>多链路操作（Multi-Link Operation）</h4>
+            <p>MLO 不等于信道绑定。2.4 / 5 / 6 GHz 的多个链路可以并行聚合、切换或做冗余；同一个 MLD（Multi-Link Device）有跨链路的统一逻辑，具体行为取决于链路和流量策略。</p>
+            <div class="mlo-links" aria-hidden="true">
+              <div><span class="mlo-band">2.4 GHz</span><div class="mlo-track"><i></i></div><span class="mono">link 1</span></div>
+              <div><span class="mlo-band">5 GHz</span><div class="mlo-track"><i></i></div><span class="mono">link 2</span></div>
+              <div><span class="mlo-band">6 GHz</span><div class="mlo-track"><i></i></div><span class="mono">link 3</span></div>
+            </div>
+            <small>不同频段的 320 MHz、160 MHz 与 40 MHz 可被组织成同一个 MLD 的多条链路。</small>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         04 RELIABILITY / BLOCK ACK
+    ============================================================ -->
+    <section class="section section-reliability" id="reliability">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>04</span> RELIABILITY &amp; WINDOW</div>
+          <h2>ACK 与滑动窗口</h2>
+        </div>
+        <p>
+          单帧的 ACK 是“一问一答”。聚合（A-MPDU）之后，若每个 MPDU 都停下来等 ACK，聚合就失去意义。
+          <strong>Block Ack</strong> 用一个位图确认整批 MPDU，再用滑动窗口决定哪些需要重传。
+        </p>
+      </div>
+
+      <div class="ba-compare">
+        <article class="compare-card">
+          <div class="compare-head"><span class="mini-badge">Normal Ack</span><strong>逐帧 ACK</strong></div>
+          <div class="ack-chain" aria-hidden="true">
+            <span class="chain-frame">DATA</span><span class="chain-gap">SIFS</span><span class="chain-ack">ACK</span>
+            <span class="chain-frame">DATA</span><span class="chain-gap">SIFS</span><span class="chain-ack">ACK</span>
+          </div>
+          <p>每个数据帧之后都有一个 SIFS + ACK。可靠、简单，但短帧场景下确认开销和空口竞争次数都高。</p>
+          <small>适合单个 MPDU 或未建立 BA 协议时。</small>
+        </article>
+        <article class="compare-card compare-card-accent">
+          <div class="compare-head"><span class="mini-badge">A-MPDU + Block Ack</span><strong>一批确认</strong></div>
+          <div class="ampdu-chain" aria-hidden="true">
+            <span class="ampdu-frame">M1</span><span class="ampdu-frame">M2</span><span class="ampdu-frame">M3</span><span class="ampdu-frame">M4</span><span class="ampdu-frame">M5</span><span class="chain-gap">SIFS</span><span class="chain-ba">BA · 11101…</span>
+          </div>
+          <p>一次 A-MPDU 竞争发送多个 MPDU；接收方用一个 Block Ack 的 64 位位图告诉发送方哪些收到、哪些缺失。</p>
+          <small>建立 BA agreement 后使用；缺失的 MPDU 按原序列号重传。</small>
+        </article>
+      </div>
+
+      <div class="ba-lab">
+        <div class="ba-lab-head">
+          <div>
+            <div class="section-index"><span>04.1</span> INTERACTIVE SCOREBOARD</div>
+            <h3>Block Ack 滑窗实验</h3>
+            <p>点击帧编号模拟丢失（可多选），再用时间轴播放、单步或拖动，观察 BA 位图、缺口重传和窗口滑动。</p>
+          </div>
+        </div>
+
+        <div class="ba-stage-top">
+          <div class="frame-timeline ba-frame-timeline" id="baFrameTimeline" aria-label="Block Ack 空口时序"></div>
+
+          <div class="timeline-transport" id="baTransport">
+            <button class="icon-button" id="baPlayBtn" aria-label="播放" title="播放">
+              <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5h3v11H6zM11 4.5h3v11h-3z" fill="currentColor"/></svg>
+            </button>
+            <button class="text-button" id="baPrevBtn">‹ 上一阶段</button>
+            <button class="text-button" id="baNextBtn">单步 ›</button>
+            <button class="text-button" id="baReplayBtn">重播 ↺</button>
+            <button class="text-button" id="baResetBtn">重置实验</button>
+            <label class="speed-control" for="baSpeedRange">速度
+              <input id="baSpeedRange" type="range" min="0.5" max="2.5" step="0.25" value="0.75" />
+              <span class="mono" id="baSpeedLabel">0.75×</span>
+            </label>
+            <input id="baScrub" class="scrubber" type="range" min="0" max="9.5" step="0.01" value="0" aria-label="Block Ack 时间轴进度" />
+            <span class="transport-time mono" id="baTimeReadout">0.0 s / 9.5 s</span>
+          </div>
+          <p class="timeline-hint">单步 = 跳到下一阶段；拖动可停在任意段。彩色块是帧，空白/虚线是 SIFS、处理或教学留白；窗口滑动不是空口帧。</p>
+
+          <div class="stage-inspector ba-inspector" id="baInspector">
+            <div class="stage-inspector-head">
+              <span class="phase-pill" id="baPhasePill">阶段 1 / 5</span>
+              <span class="mono" id="baPhaseTime">0.0–1.2 s</span>
+            </div>
+            <h4 id="baPhaseTitle">窗口就绪</h4>
+            <p id="baPhaseDesc">发送端窗口为 SN 100–111。点击帧编号可以预设哪些 MPDU 会在空口失败。</p>
+            <div class="stage-field-grid" id="baPhaseFields"></div>
+            <div class="stage-inspector-foot">
+              <span class="source-pill" id="baPhaseSource">802.11 Block Ack</span>
+              <span class="stage-hint">时间轴是教学示意；BA 位图与窗口状态同步变化。</span>
+            </div>
+          </div>
+        </div>
+
+        <details class="timeline-anatomy ba-anatomy" open>
+          <summary>逐段解析：A-MPDU、BA 与所有空口间隔</summary>
+          <div class="timeline-segments" id="baSegments"></div>
+        </details>
+
+        <div class="ba-layout">
+          <div class="window-lab">
+            <div class="window-controls">
+              <div class="winsize-note">
+                <span class="source-pill">演示窗口</span>
+                <span>12 / 64 格</span>
+                <small>经典压缩 BA 位图覆盖 64 个 MPDU；这里为屏幕可读性缩小。修改丢失设置会回到时间轴起点。</small>
+              </div>
+              <div class="loss-controls" id="lossControls">
+                <span>点击帧模拟丢失：</span>
+                <div id="lossChips"></div>
+              </div>
+            </div>
+
+            <div class="window-block">
+              <div class="window-block-head">
+                <span class="window-title" id="txWindowTitle">发送端窗口 · SN 100–111</span>
+                <span class="window-legend"><i class="win-dot win-dot-ready"></i>已发 <i class="win-dot win-dot-lost"></i>失败 <i class="win-dot win-dot-acked"></i>已确认 <i class="win-dot win-dot-unsent"></i>未发</span>
+              </div>
+              <div class="window-viewport">
+                <div class="window-bracket" aria-hidden="true"><span></span><span></span></div>
+                <div class="window-grid" id="txWindow" aria-label="发送端滑动窗口"></div>
+              </div>
+              <div class="window-caption">
+                <span id="txCaption">当前窗口：SN 100–111。所有格子都还没发送。</span>
+                <span class="mono" id="txState">IDLE</span>
+              </div>
+            </div>
+
+            <div class="window-arrow" aria-hidden="true">
+              <span>A-MPDU</span>
+              <svg viewBox="0 0 440 28" preserveAspectRatio="none"><path d="M0 14h420M410 5l12 9-12 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+
+            <div class="window-block receiver-block">
+              <div class="window-block-head">
+                <span class="window-title" id="rxWindowTitle">接收端记分板（scoreboard）</span>
+                <span class="mono receiver-label" id="baStartLabel">BA start SN = 100</span>
+              </div>
+              <div class="scoreboard" id="rxScoreboard" aria-label="接收端记分板"></div>
+              <div class="bitmap-block">
+                <div class="bitmap-head">
+                  <span class="mono">BA BITMAP · LSB first</span>
+                  <span class="mono" id="bitmapHex">0x0000</span>
+                </div>
+                <div class="bitmap" id="baBitmap" aria-label="Block Ack 位图"></div>
+                <div class="bitmap-readout" id="bitReadout">BA 尚未返回。等 BA 到达后，点击任意 bit 可看它对应的 SN。</div>
+                <div class="bitmap-note" id="bitmapNote">1 = 正确收到；0 = 缺失。位图从 BA Starting Sequence Control 指定的序列号起算。</div>
+              </div>
+            </div>
+
+          </div>
+
+          <aside class="ba-explain">
+            <div class="explain-block ba-plain">
+              <div class="block-kicker"><span class="block-label">先用一句话说清</span><span class="side-meta mono">802.11 MAC</span></div>
+              <h3>一批发送，一张回执，只补空格</h3>
+              <p>A-MPDU 一次发出多个 MPDU；接收方不回很多个 ACK，而是回一张 <strong>Block Ack</strong>。位图里的 1 表示“这个收到了”，0 表示“这个缺了”。</p>
+              <div class="ba-plain-steps">
+                <div><span>1</span><p><strong>窗口是一段 SN 范围</strong>：本页起点是 SN 100，窗口内是 100–111。发送端在这段范围内等待确认。</p></div>
+                <div><span>2</span><p><strong>BA 把范围压缩成 0/1</strong>：bit 0 对应 100，bit 1 对应 101……bit 4 对应 104。</p></div>
+                <div><span>3</span><p><strong>最老缺口挡住窗口</strong>：如果 bit 4 是 0（SN 104 缺失），窗口不能直接滑到 105，必须先把 104 补上。</p></div>
+                <div><span>4</span><p><strong>补齐后窗口才前移</strong>：所有位变 1 后，窗口才能从 100–111 滑到 112–123。</p></div>
+              </div>
+            </div>
+
+            <div class="formula-card ba-reader">
+              <span class="formula-label">读位图：从起始 SN 往后数</span>
+              <div class="formula">bit i → SN = starting SN + i</div>
+              <p>例：starting SN = 100；bit 4 对应 100 + 4 = <strong>104</strong>。如果 bit 4 为 0，发送方只重传 SN 104 及后续缺口。</p>
+              <div class="ba-example" aria-label="位图读法示例">
+                <div class="ba-example-row"><span>SN</span><b>100</b><b>101</b><b>102</b><b>103</b><b class="is-gap">104</b><b>105</b></div>
+                <div class="ba-example-row"><span>bit</span><b>0</b><b>1</b><b>2</b><b>3</b><b class="is-gap">4</b><b>5</b></div>
+                <div class="ba-example-row"><span>BA</span><b>1</b><b>1</b><b>1</b><b>1</b><b class="is-gap">0</b><b>1</b></div>
+              </div>
+              <p class="ba-readout">在上面的真实位图中，点击任意 bit 可以读出它的 SN 和当前值。</p>
+            </div>
+
+            <div class="ba-detail-toggle">
+              <details>
+                <summary>标准细节：ADDBA / BAR / 64 位 / 4096 回绕</summary>
+                <div class="detail-list">
+                  <div><span>01</span><p><strong>先建立 BA agreement</strong>：ADDBA Request / Response 协商 TID、窗口/缓冲参数；之后才能使用 Block Ack 位图。</p></div>
+                  <div><span>02</span><p><strong>窗口不是永久标签</strong>：发送端用 BA 的 Starting Sequence + 位图更新窗口；BAR 可以请求对方补回 BA。</p></div>
+                  <div><span>03</span><p><strong>重传有上限</strong>：同一个 MPDU 会按规则重试，但不会无限循环；超过重试上限后上报上层。</p></div>
+                  <div><span>04</span><p><strong>SN 是 12 bit</strong>：取值 0–4095，会回绕；窗口推进要按模 4096 处理，不能直接把 SN 当单调递增的普通整数比较。</p></div>
+                  <div><span>05</span><p><strong>这里是教学窗口</strong>：屏幕只画 12 格；经典压缩 BA 位图通常覆盖 64 个 MPDU。页面还省略了 ADDBA 建链、BAR/BA 变体和多 TID，12 不是协议常量。</p></div>
+                </div>
+              </details>
+            </div>
+
+            <div class="callout-small">
+              <span class="callout-label">为什么 SN 不能变</span>
+              <p>重传沿用原 SN，并把 Retry 位置 1，接收方才知道这是“补上一次的同一个缺口”，不是新数据。窗口、去重和重排才能对上号。</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         05 SECURITY / ENCRYPTION
+    ============================================================ -->
+    <section class="section section-security" id="security">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>05</span> SECURITY &amp; ENCRYPTION</div>
+          <h2>加密流程：<br />从认证，到第一帧密文</h2>
+        </div>
+        <p>
+          加密不是一步完成的：认证回答“你是谁”，关联回答“你属于哪个 BSS”，密钥协商回答“用哪把密钥保护数据”，
+          最后才是受保护的 DATA。下面把 WPA2/WPA3 的 Personal 与 Enterprise 分开，并逐步拆开 4-way handshake 与数据帧加密。
+        </p>
+      </div>
+
+      <div class="security-lab" id="securityLab">
+        <div class="security-top">
+          <div class="security-mode-panel">
+            <span class="panel-label">选择网络类型 / CHOOSE A PATH</span>
+            <div class="security-mode-tabs" id="securityModeTabs" role="tablist" aria-label="安全模式">
+              <button class="security-mode-tab is-active" type="button" role="tab" aria-selected="true" data-security-mode="wpa2p">WPA2-Personal<small>PSK · CCMP</small></button>
+              <button class="security-mode-tab" type="button" role="tab" aria-selected="false" data-security-mode="wpa3p">WPA3-Personal<small>SAE · PMF</small></button>
+              <button class="security-mode-tab" type="button" role="tab" aria-selected="false" data-security-mode="wpa2e">WPA2-Enterprise<small>802.1X / EAP</small></button>
+              <button class="security-mode-tab" type="button" role="tab" aria-selected="false" data-security-mode="wpa3e">WPA3-Enterprise<small>EAP · 可选 192-bit</small></button>
+            </div>
+            <p class="security-mode-note" id="securityModeNote"></p>
+          </div>
+          <div class="security-order-panel">
+            <span class="panel-label">先看顺序 / ORDER MATTERS</span>
+            <div class="security-order" id="securityOrder"></div>
+            <p class="security-order-note" id="securityOrderNote"></p>
+          </div>
+        </div>
+
+        <div class="security-flow-card">
+          <div class="security-card-head">
+            <div>
+              <span class="panel-label">STEP BY STEP / 入网到密钥</span>
+              <h3 id="securityFlowMode">WPA2-Personal 的完整路径</h3>
+            </div>
+            <span class="security-mode-badge" id="securityFlowBadge">PSK · CCMP</span>
+          </div>
+          <div class="security-stages" id="securityStageRail" role="tablist" aria-label="加密流程阶段"></div>
+          <div class="security-stage-body">
+            <div class="security-stage-copy">
+              <div class="security-stage-kicker"><span id="securityStageNo">01</span><span id="securityStageKind">认证</span></div>
+              <h3 id="securityStageTitle">Open System 认证</h3>
+              <p id="securityStageDesc"></p>
+              <ul class="security-stage-points" id="securityStagePoints"></ul>
+              <div class="security-caution" id="securityStageCaution"></div>
+            </div>
+            <div class="security-sequence">
+              <div class="security-seq-head">
+                <span>消息顺序 / 逻辑交换</span>
+                <small id="securitySeqCount"></small>
+              </div>
+              <div class="security-seq-rows" id="securitySeqRows"></div>
+              <p class="security-seq-note" id="securitySeqNote"></p>
+            </div>
+          </div>
+          <div class="security-stage-nav">
+            <button class="link-button" type="button" id="securityStagePrev">← 上一阶段</button>
+            <span class="security-stage-progress mono" id="securityStageProgress"></span>
+            <button class="link-button" type="button" id="securityStageNext">下一阶段 →</button>
+          </div>
+        </div>
+
+        <div class="security-fourway" id="securityFourway">
+          <div class="security-card-head">
+            <div>
+              <span class="panel-label">4-WAY HANDSHAKE / 交互式空口时序</span>
+              <h3>PTK 与 GTK：从 M1 到第一帧受保护数据</h3>
+            </div>
+            <span class="security-mode-badge">EAPOL-Key × 4 + ACK</span>
+          </div>
+          <div class="frame-timeline security-frame-timeline" id="secFrameTimeline" aria-label="4-way handshake 交互式空口时序"></div>
+          <div class="timeline-transport" id="secTransport">
+            <button class="icon-button" id="secPlayBtn" aria-label="播放" title="播放">
+              <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5l9 5.5-9 5.5z" fill="currentColor"/></svg>
+              <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5h3v11H6zM11 4.5h3v11h-3z" fill="currentColor"/></svg>
+            </button>
+            <button class="text-button" id="secPrevBtn">‹ 上一阶段</button>
+            <button class="text-button" id="secNextBtn">单步 ›</button>
+            <button class="text-button" id="secReplayBtn">重播 ↺</button>
+            <label class="speed-control" for="secSpeedRange">速度
+              <input id="secSpeedRange" type="range" min="0.5" max="2.5" step="0.25" value="0.75" />
+              <span class="mono" id="secSpeedLabel">0.75×</span>
+            </label>
+            <input id="secScrub" class="scrubber" type="range" min="0" max="10.8" step="0.01" value="0" aria-label="4-way handshake 时间轴进度" />
+            <span class="transport-time mono" id="secTimeReadout">0.0 s / 10.8 s</span>
+          </div>
+          <p class="timeline-hint">单步 = 跳到下一阶段；彩色块是 EAPOL-Key / ACK / DATA，空白与色带是竞争、SIFS 或密钥处理。ACK 按普通单播策略展示；EAPOL-Key 也是普通数据帧，具体 AC / AIFS / CW 取决于实现与配置。虚拟秒，间隔长度仅示意；完整真实空口时隙见 01 空口实验。</p>
+
+          <div class="stage-inspector security-inspector" id="secInspector">
+            <div class="stage-inspector-head">
+              <span class="phase-pill" id="secPhasePill">阶段 1 / 7</span>
+              <span class="mono" id="secPhaseTime">0.0–0.4 s</span>
+            </div>
+            <h4 id="secPhaseTitle">准备：PMK 已就绪</h4>
+            <p id="secPhaseDesc"></p>
+            <div class="stage-field-grid" id="secPhaseFields"></div>
+            <div class="stage-inspector-foot">
+              <span class="source-pill" id="secPhaseSource">IEEE 802.11-2020 12.7.4 / 12.7.6</span>
+              <span class="stage-hint">点击帧块、间隔行，或上一阶段 / 单步 / 拖动都可回看。</span>
+            </div>
+          </div>
+
+          <div class="security-key-state-wrap">
+            <div class="security-key-state-head">
+              <span class="panel-label">当前密钥状态 / KEY STATE</span>
+              <span class="mono">随阶段更新</span>
+            </div>
+            <div class="security-key-state" id="securityKeyState"></div>
+          </div>
+
+          <details class="timeline-anatomy security-anatomy" open>
+            <summary>逐段解析：每条 EAPOL-Key、ACK、竞争等待与密钥处理</summary>
+            <div class="timeline-segments" id="secSegments"></div>
+          </details>
+
+          <div class="security-timing-note">
+            <strong>时隙边界：</strong>这是消息的<strong>逻辑顺序</strong>加上<strong>类型明确的空口间隔</strong>，不是抓包 µs 比例图。每条 EAPOL-Key 本身也是普通 802.11 数据帧，仍要经过 EDCA/AIFS+BO 竞争，并在接收后按 SIFS 发送 ACK；具体空口时隙见 <a href="#air">01 空口实验</a>。
+            初始 GTK 已在 M3 下发；之后只有 GTK 等需要更新时才走 Group Key Handshake（Group Message 1/2），不是每次关联后都必经。
+          </div>
+        </div>
+
+        <div class="security-protect" id="securityProtect">
+          <div class="security-card-head">
+            <div>
+              <span class="panel-label">DATA PROTECTION / 一帧数据在空口长什么样</span>
+              <h3>加密之后，哪些字段还看得见？</h3>
+            </div>
+            <div class="security-protect-toggle" role="group" aria-label="数据帧保护状态">
+              <button type="button" class="security-toggle-btn" data-protect="plain">明文帧</button>
+              <button type="button" class="security-toggle-btn is-active" data-protect="protected">受保护帧</button>
+            </div>
+          </div>
+          <div class="security-protect-grid">
+            <div class="security-frame-panel">
+              <div class="security-frame-meta">
+                <span class="mono" id="securityFrameState">Protected = 1</span>
+                <span class="mono" id="securityFrameKey">TK（单播）</span>
+              </div>
+              <div class="security-frame-fields" id="securityFrameFields"></div>
+              <p class="security-frame-note" id="securityFrameNote"></p>
+            </div>
+            <div class="security-protect-facts">
+              <div><b>TK</b><span>单播数据使用的临时密钥；每对 STA/AP 有自己的 PTK。</span></div>
+              <div><b>GTK</b><span>组播/广播的组密钥；由 AP 在密钥握手时分发。</span></div>
+              <div><b>PN</b><span>包号/重放计数器；接收端用它拒绝重放的受保护帧。</span></div>
+              <div><b>MIC</b><span>完整性校验值；证明密文未被改动（不是加密本身）。</span></div>
+              <div><b>FCS</b><span>帧尾 CRC 错误检测；不提供保密或身份认证。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="security-foot">
+          <p><strong>一句话记忆：</strong>先“认证是谁、属于哪个 BSS”，再“确认/派生密钥”，最后才是“用 TK/GTK 保护数据”。WPA3-Personal 把口令认证换成 SAE，并把它放在关联前；Enterprise 则在关联后先走 802.1X/EAP，再进入 4-way。开放网络可以没有这些步骤，但数据也不受保护。</p>
+          <div class="security-terms">
+            <span>相关术语：</span>
+            <button type="button" class="term-link" data-term="rsna">RSNA</button>
+            <button type="button" class="term-link" data-term="pmk">PMK</button>
+            <button type="button" class="term-link" data-term="ptk">PTK</button>
+            <button type="button" class="term-link" data-term="gtk">GTK</button>
+            <button type="button" class="term-link" data-term="kck">KCK</button>
+            <button type="button" class="term-link" data-term="kek">KEK</button>
+            <button type="button" class="term-link" data-term="tk">TK</button>
+            <button type="button" class="term-link" data-term="nonce">ANonce / SNonce</button>
+            <button type="button" class="term-link" data-term="mic">MIC</button>
+            <button type="button" class="term-link" data-term="pn">PN</button>
+            <button type="button" class="term-link" data-term="fourway">4-way</button>
+            <button type="button" class="term-link" data-term="sae">SAE</button>
+            <button type="button" class="term-link" data-term="pmf">PMF</button>
+            <button type="button" class="term-link" data-term="ccmp">CCMP</button>
+            <button type="button" class="term-link" data-term="gcmp">GCMP</button>
+            <button type="button" class="term-link" data-term="eapol">EAPOL</button>
+            <button type="button" class="term-link" data-term="pmkid">PMKID</button>
+            <button type="button" class="term-link" data-term="rsnxe">RSNXE</button>
+          </div>
+          <p class="security-source">
+            <span class="tag">出处</span>
+            <a href="https://standards.ieee.org/ieee/802.11/10548/" target="_blank" rel="noreferrer">IEEE Std 802.11-2024</a>：Clause 12（Security）中的 RSNA / 4-way handshake / 密钥管理 / CCMP / GCMP；M1–M4 的字段与密钥派生在
+            <a href="https://standards.ieee.org/ieee/802.11/7028/" target="_blank" rel="noreferrer">IEEE 802.11-2020</a> 的 12.7.4、12.7.6 中可逐条核对。WPA2-Personal 的 PSK/passphrase → PMK 常见映射见 Annex J.4.1（informative 参考，不是核心正文的强制算法）。
+            <a href="https://www.wi-fi.org/system/files/WPA3%20Specification%20v3.5.pdf" target="_blank" rel="noreferrer">Wi-Fi Alliance WPA3 Specification v3.5</a> 与
+            <a href="https://www.wi-fi.org/system/files/Wi-Fi_CERTIFIED_WPA3_Technology_Overview_202101.pdf" target="_blank" rel="noreferrer">WPA3 Technology Overview</a>：SAE、PMF（WPA3-only 为 Required；transition mode 为 Capable）、WPA3-Enterprise 192-bit 可选模式；
+            <a href="https://standards.ieee.org/ieee/802.1X/" target="_blank" rel="noreferrer">IEEE 802.1X</a>：EAPOL / 802.1X。
+            <span class="security-source-warn">⚠️ 子条款编号与版本差异需以正式标准原文核对；本页为机制级教学整理，不把消息图当作微秒时序。M2–M4 的 MIC 确认双方拥有 PMK 派生的密钥，不是用户认证；Group Key Handshake 只在后续组密钥更新时出现。</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         06 PROTOCOL / STACK
+    ============================================================ -->
+    <section class="section section-protocol" id="protocol">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>06</span> CONNECTION JOURNEY</div>
+          <h2>从扫描，到第一帧数据</h2>
+        </div>
+        <p>
+          先看一条连接如何从扫描、认证、关联、安全协商走到数据，再按阶段拆开细读。
+          扫描、认证、关联以管理帧为主，安全阶段再做密钥握手；这些完成后，数据帧才承载载荷。带虚线的术语可以点开术语卡。
+        </p>
+      </div>
+
+      <div class="journey-overview" id="journeyOverview">
+        <div class="journey-overview-head">
+          <div>
+            <span class="panel-label">先看总流程 / ONE CONNECTION</span>
+            <h3>先建立关系，再传数据</h3>
+          </div>
+          <p>扫描回答“附近有谁”；认证回答“能不能进入链路层”；关联回答“你是不是这个 BSS 的成员”；安全协商回答“数据怎么加密”；数据路径才回答“包怎么过去”。</p>
+          <button class="journey-glossary-btn" type="button" data-open-glossary>打开术语表 / 搜索概念 <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="journey-stepper" id="journeyStepper" role="tablist" aria-label="入网五阶段总览"></div>
+        <p class="journey-scroll-hint">← 左右滑动查看全部 5 个阶段 →</p>
+        <div class="journey-detail" id="journeyDetail" aria-live="polite"></div>
+        <div class="journey-bridge">
+          <span class="journey-bridge-label">读法</span>
+          <p>每一阶段都有一个输出状态，下一阶段以它为输入。不要把它们压成“连上 Wi-Fi 了”一句话；真正能发数据之前，至少有四道门。</p>
+        </div>
+      </div>
+
+      <div class="flow-chapters-head">
+        <span class="panel-label">分阶段细读 / STATE BY STATE</span>
+        <h3>五个阶段，按时间展开</h3>
+        <p>每一节都接着上一节；读完一节的“输出”，再看下一节的“目标”。</p>
+      </div>
+
+      <div class="flow-chapters">
+        <article class="flow-chapter" id="stage-scan" aria-labelledby="stage-scan-title">
+          <div class="flow-rail"><span class="flow-no">06.1</span><span class="flow-node" aria-hidden="true"></span></div>
+          <div class="flow-chapter-main">
+            <div class="flow-chapter-head">
+              <div>
+                <span class="flow-kicker">DISCOVER / 发现</span>
+                <h3 id="stage-scan-title">扫描：先知道空口里有谁</h3>
+              </div>
+              <span class="flow-outcome">完成后：候选 BSS 列表</span>
+            </div>
+            <p>STA 上电时还没有“网络可连”。它逐个信道监听 AP 周期性发送的 <button type="button" class="term-link" data-term="beacon">Beacon</button>，或主动发 <button type="button" class="term-link" data-term="probe">Probe Request</button>，收集 <button type="button" class="term-link" data-term="ssid">SSID</button>、<button type="button" class="term-link" data-term="bssid">BSSID</button>、信道、<button type="button" class="term-link" data-term="rsne">RSNE</button> 能力和速率等信息，形成候选 AP 列表。</p>
+            <div class="flow-grid">
+              <div class="flow-note"><span>被动扫描</span><p>监听 Beacon。实现简单，但每个信道都要等 Beacon 周期；Beacon 是广播管理帧，通常没有单播 ACK。</p></div>
+              <div class="flow-note"><span>主动扫描</span><p>发 Probe Request，AP 回 Probe Response。通常更快找到目标网络，但会额外占用空口。</p></div>
+              <div class="flow-note"><span>关键区别</span><p>SSID 是网络名，BSSID 是具体 BSS 的标识。同一个 SSID 下可以存在多个不同 BSSID 的 AP。</p></div>
+              <div class="flow-note"><span>易错点</span><p>扫描到 AP 不等于能连上。加密方式、信道、能力和策略还要在后续阶段协商。</p></div>
+            </div>
+            <div class="flow-chapter-foot">
+              <span>输出：知道有哪些 BSS，但还没有加入任何 BSS。</span>
+              <a href="#stage-auth">下一阶段：认证 →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="flow-chapter" id="stage-auth" aria-labelledby="stage-auth-title">
+          <div class="flow-rail"><span class="flow-no">06.2</span><span class="flow-node" aria-hidden="true"></span></div>
+          <div class="flow-chapter-main">
+            <div class="flow-chapter-head">
+              <div>
+                <span class="flow-kicker">AUTHENTICATE / 链路认证</span>
+                <h3 id="stage-auth-title">认证：先建立 802.11 认证状态</h3>
+              </div>
+              <span class="flow-outcome">完成后：通过认证，但还没有密钥</span>
+            </div>
+            <p>选中一个 BSS 后，STA 先做 802.11 认证。<button type="button" class="term-link" data-term="open-system">Open System</button> 认证通常只是 Authentication 帧来回；WPA3-Personal 的 <button type="button" class="term-link" data-term="sae">SAE</button> 也在这个阶段、关联之前完成。它回答的是“能不能进入链路层下一阶段”，不是“数据已经加密”。</p>
+            <div class="flow-grid">
+              <div class="flow-note"><span>Open System</span><p>最常见的链路认证算法，几乎不验证身份。WPA2-PSK 网络也常先走 Open System，然后在关联后做 4-way handshake。</p></div>
+              <div class="flow-note"><span>SAE</span><p>WPA3-Personal 的对等认证与 PMK 派生，使用 Authentication 帧。它在关联前完成，不能和关联后的 4-way handshake 混为一步。</p></div>
+              <div class="flow-note"><span>关键帧</span><p>Authentication（subtype 11）。SAE 使用 Commit / Confirm 交换；内容与 Open System 完全不同。</p></div>
+              <div class="flow-note"><span>易错点</span><p>认证完成不代表加密完成，也不代表已经关联。加密密钥通常要等关联后的安全协商。</p></div>
+            </div>
+            <div class="flow-chapter-foot">
+              <span>输出：有认证状态，但仍然没有关联、没有 PTK。</span>
+              <a href="#stage-assoc">下一阶段：关联 →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="flow-chapter" id="stage-assoc" aria-labelledby="stage-assoc-title">
+          <div class="flow-rail"><span class="flow-no">06.3</span><span class="flow-node" aria-hidden="true"></span></div>
+          <div class="flow-chapter-main">
+            <div class="flow-chapter-head">
+              <div>
+                <span class="flow-kicker">ASSOCIATE / 成为 BSS 成员</span>
+                <h3 id="stage-assoc-title">关联：在 BSS 里拿到 AID</h3>
+              </div>
+              <span class="flow-outcome">完成后：BSS 成员 + AID</span>
+            </div>
+            <p>认证状态只是“可以继续谈”；<button type="button" class="term-link" data-term="association">Association</button> 才让 AP 正式接纳 STA。STA 发 Association Request，AP 检查能力、SSID/BSSID、<button type="button" class="term-link" data-term="rsne">RSNE</button> 等参数，回 Association Response，并分配 <button type="button" class="term-link" data-term="aid">AID</button>。</p>
+            <div class="flow-grid">
+              <div class="flow-note"><span>协商内容</span><p>支持的速率、QoS、HT/VHT/HE/EHT 能力、省电参数和安全能力等。双方只使用交集。</p></div>
+              <div class="flow-note"><span>AID 的用途</span><p>AP 在 BSS 内用 AID 指代 STA。802.11ax Trigger 的 AID12、省电 TIM 等都会用到它。</p></div>
+              <div class="flow-note"><span>容易混淆</span><p>关联是 802.11 链路层动作，不等于拿到 IP 地址。DHCP、DNS、路由都还在上层。</p></div>
+              <div class="flow-note"><span>失败会怎样</span><p>AP 可以拒绝关联（能力不匹配、资源不足、策略不允许等）；STA 需要换 AP 或重试。</p></div>
+            </div>
+            <div class="flow-chapter-foot">
+              <span>输出：成为 BSS 成员，获得 AID；但受保护数据还不一定能发。</span>
+              <a href="#stage-security">下一阶段：安全协商 →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="flow-chapter" id="stage-security" aria-labelledby="stage-security-title">
+          <div class="flow-rail"><span class="flow-no">06.4</span><span class="flow-node" aria-hidden="true"></span></div>
+          <div class="flow-chapter-main">
+            <div class="flow-chapter-head">
+              <div>
+                <span class="flow-kicker">SECURE / RSNA</span>
+                <h3 id="stage-security-title">安全协商：安装密钥，数据才受保护</h3>
+              </div>
+              <span class="flow-outcome">完成后：PTK / GTK 就绪</span>
+            </div>
+            <p>如果网络启用了 RSN，关联后进入 <button type="button" class="term-link" data-term="fourway">4-way handshake</button>：四个 EAPOL-Key 消息确认 <button type="button" class="term-link" data-term="pmk">PMK</button>，派生并安装 <button type="button" class="term-link" data-term="ptk">PTK</button> 与 <button type="button" class="term-link" data-term="gtk">GTK</button>。Enterprise 模式通常在关联后先完成 <button type="button" class="term-link" data-term="eap">802.1X/EAP</button> 身份认证，再进入密钥协商；开放网络则可以没有 4-way，但数据也不受保护。</p>
+            <div class="flow-grid">
+              <div class="flow-note"><span>Personal</span><p>WPA2-Personal 常见 Open System → 关联 → 4-way；WPA3-Personal 是 SAE（关联前）→ 关联 → 4-way。</p></div>
+              <div class="flow-note"><span>Enterprise</span><p>STA 与认证服务器通过 EAP 完成身份认证，然后进入密钥协商；AP 在其中转发 EAP。</p></div>
+              <div class="flow-note"><span>密钥分工</span><p>PTK 保护 AP–STA 的单播；GTK 保护广播/组播。它们不是同一个密钥。</p></div>
+              <div class="flow-note"><span>易错点</span><p>4-way 不是“再认证一次用户”，也不是 802.11 Association；它发生在关联之后，负责密钥确认与安装。</p></div>
+            </div>
+            <p class="security-chapter-link"><a href="#security">→ 展开 05 加密流程：4-way 消息、密钥状态与数据帧保护</a></p>
+            <div class="flow-chapter-foot">
+              <span>输出：受保护的数据帧可以开始；但这仍然不是“已经拿到 IP”。</span>
+              <a href="#stage-data">下一阶段：数据路径 →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="flow-chapter" id="stage-data" aria-labelledby="stage-data-title">
+          <div class="flow-rail"><span class="flow-no">06.5</span><span class="flow-node" aria-hidden="true"></span></div>
+          <div class="flow-chapter-main">
+            <div class="flow-chapter-head">
+              <div>
+                <span class="flow-kicker">COMMUNICATE / UL + DL</span>
+                <h3 id="stage-data-title">数据路径：上行、下行与确认</h3>
+              </div>
+              <span class="flow-outcome">完成后：上下行真正承载 IP</span>
+            </div>
+            <p>有了关联（若启用安全，还包括密钥），数据路径才真正开始。上行时，STA 按 <button type="button" class="term-link" data-term="edca">EDCA</button> 竞争，或在 AP 的 <button type="button" class="term-link" data-term="trigger">Trigger</button> 调度下，在自己的 <button type="button" class="term-link" data-term="ru">RU</button> 上发 TB PPDU；下行时，AP 赢得 <button type="button" class="term-link" data-term="txop">TXOP</button>，直接发 SU/MU PPDU。</p>
+            <div class="flow-lane-pair">
+              <div class="flow-lane">
+                <span class="flow-lane-label">UL / 上行</span>
+                <strong>STA → AP</strong>
+                <p>STA 竞争或等待 Trigger → TB PPDU → AP 用 ACK / Multi-STA BA 确认。</p>
+              </div>
+              <div class="flow-lane">
+                <span class="flow-lane-label">DL / 下行</span>
+                <strong>AP → STA</strong>
+                <p>AP 赢得 TXOP → SU/MU PPDU → STA 按 Ack Policy 返回 ACK / BA。</p>
+              </div>
+            </div>
+            <div class="flow-grid">
+              <div class="flow-note"><span>上行</span><p>普通情况由 STA 自己竞争；OFDMA 上行由 AP 发 Trigger，多个 STA 的 TB PPDU 在时间上对齐。</p></div>
+              <div class="flow-note"><span>下行</span><p>AP 竞争到 TXOP 后直接发；多用户时可用 OFDMA/MU-MIMO，把不同 RU 或空间流分给 STA。</p></div>
+              <div class="flow-note"><span>可靠传输</span><p>单帧用 ACK；聚合用 <button type="button" class="term-link" data-term="ampdu">A-MPDU</button> + <button type="button" class="term-link" data-term="block-ack">Block Ack</button>，按 SN 位图补缺口。</p></div>
+              <div class="flow-note"><span>别漏掉 IP</span><p>Wi-Fi 只负责最后一跳。IP 地址、网关、DNS 由 DHCP/IP 等上层流程解决；关联和安全完成不等于能上网。</p></div>
+            </div>
+            <div class="flow-chapter-foot">
+              <span>输出：可以收发并确认数据；之后进入漫游、重关联或断开。</span>
+              <span class="flow-links"><a href="#air">去空口实验</a><a href="#multiuser">去多用户实验</a><a href="#reliability">去 Block Ack</a></span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="flow-lifecycle">
+        <span class="flow-lifecycle-mark" aria-hidden="true">↻</span>
+        <div>
+          <strong>连接不是一条只向前走的直线</strong>
+          <p>信号变差、AP 负载变化或设备移动时，STA 可能重关联/漫游；断开时走 Deauthentication/Disassociation，之后重新扫描或换 AP。数据路径中的重传、省电与调度则是更短时间尺度的“循环”。</p>
+        </div>
+      </div>
+
+      <div class="subsection-head">
+        <span class="sub-index">06.6</span>
+        <div>
+          <h3>换个角度：Wi-Fi 在协议栈的哪一层</h3>
+          <p>上面的五节按时间顺序；下面按分层看：802.11 只负责最后一跳，别把它和 TCP/IP 混成一层。</p>
+        </div>
+      </div>
+
+      <div class="protocol-grid">
+        <div class="stack-card">
+          <div class="stack-head">
+            <span class="panel-label">一次网页请求的分层视角</span>
+            <span class="source-pill">直觉地图</span>
+          </div>
+          <div class="protocol-stack" aria-label="协议栈示意">
+            <div class="protocol-layer app-layer"><span>应用层</span><strong>HTTP / 视频 / 游戏</strong><small>产生你要发的数据</small></div>
+            <div class="protocol-layer transport-layer"><span>传输层</span><strong>TCP / UDP</strong><small>端口、可靠性、拥塞控制</small></div>
+            <div class="protocol-layer net-layer"><span>网络层</span><strong>IP</strong><small>寻址与路由；在 Wi-Fi 之上</small></div>
+            <div class="protocol-layer mac-layer"><span>数据链路层</span><strong>802.3 ↔ 802.11 MAC</strong><small>MSDU / MPDU、地址、聚合、ACK/BA</small></div>
+            <div class="protocol-layer phy-layer"><span>物理层</span><strong>802.11 PHY（PPDU）</strong><small>OFDM / OFDMA、MIMO、调制编码、前导</small></div>
+            <div class="protocol-layer air-layer"><span>介质</span><strong>共享无线信道</strong><small>2.4 / 5 / 6 GHz；先听后说</small></div>
+          </div>
+          <div class="stack-note">
+            <button type="button" class="mono term-link" data-term="msdu">MSDU</button> 是 MAC 服务数据单元（上层交给 MAC 的载荷）；<button type="button" class="mono term-link" data-term="mpdu">MPDU</button> 是带 MAC 头的 MAC 帧；<button type="button" class="mono term-link" data-term="ppdu">PPDU</button> 是 PHY 在空口上真正发送的物理层帧。
+          </div>
+        </div>
+
+        <div class="access-card">
+          <div class="stack-head">
+            <span class="panel-label">帧级速查：五步各看什么</span>
+            <span class="source-pill">管理帧流程</span>
+          </div>
+          <div class="assoc-flow" id="assocFlow" role="tablist" aria-label="入网流程步骤">
+            <button class="assoc-step is-active" data-assoc="scan" role="tab" aria-selected="true"><span>01</span>发现</button>
+            <button class="assoc-step" data-assoc="auth" role="tab" aria-selected="false"><span>02</span>认证</button>
+            <button class="assoc-step" data-assoc="assoc" role="tab" aria-selected="false"><span>03</span>关联</button>
+            <button class="assoc-step" data-assoc="security" role="tab" aria-selected="false"><span>04</span>安全</button>
+            <button class="assoc-step" data-assoc="data" role="tab" aria-selected="false"><span>05</span>数据</button>
+          </div>
+          <div class="assoc-detail" id="assocDetail" aria-live="polite">
+            <div class="assoc-detail-head">
+              <span class="type-badge">MGMT</span>
+              <span class="mono">Beacon / Probe</span>
+            </div>
+            <h3>先听见 AP，再知道它是谁</h3>
+            <p>AP 周期性发送 Beacon；STA 也可主动发 Probe Request。扫描结果告诉 STA：SSID、信道、支持的速率和各项能力。</p>
+            <div class="assoc-frame-row">
+              <span class="assoc-frame-chip">Beacon <small>subtype 8</small></span>
+              <span class="arrow-pill" aria-hidden="true">⇄</span>
+              <span class="assoc-frame-chip">Probe Req / Resp <small>subtype 4 / 5</small></span>
+            </div>
+          </div>
+          <p class="assoc-footnote">WPA3-Personal 的 SAE 属于关联前的认证；4-way handshake 通常在关联后完成。WPA2/WPA3-Enterprise 还会走 802.1X/EAP，顺序取决于 AKM。密钥消息与数据帧保护细节见上面的 <a href="#security">05 加密流程</a>；也可回到 <a href="#stage-auth">认证</a>、<a href="#stage-assoc">关联</a> 章节。</p>
+        </div>
+      </div>
+
+      <div class="subsection-head">
+        <span class="sub-index">06.7</span>
+        <div>
+          <h3>一帧数据从应用走到空口</h3>
+          <p>把视角从“入网”切到“一个包”：上层产生 IP 包，MAC 把它变成 802.11 帧，PHY 再放进 PPDU。</p>
+        </div>
+      </div>
+
+      <div class="data-journey">
+        <div class="journey-step">
+          <span class="journey-no">1</span>
+          <div><strong>应用发起请求</strong><p>HTTP 请求进入 TCP/IP 栈，形成 IP 包。</p></div>
+        </div>
+        <div class="journey-arrow" aria-hidden="true">→</div>
+        <div class="journey-step">
+          <span class="journey-no">2</span>
+          <div><strong>封装成以太网帧</strong><p>驱动把 IP 包送进 802.3 路径；AP/STA 的 MAC 层将其转换为 802.11 MSDU/MPDU。</p></div>
+        </div>
+        <div class="journey-arrow" aria-hidden="true">→</div>
+        <div class="journey-step">
+          <span class="journey-no">3</span>
+          <div><strong>竞争空口</strong><p>CSMA/CA 选一个 TXOP；地址按 To DS / From DS 填好，Duration 预约后续 ACK。</p></div>
+        </div>
+        <div class="journey-arrow" aria-hidden="true">→</div>
+        <div class="journey-step">
+          <span class="journey-no">4</span>
+          <div><strong>PPDU 发射</strong><p>前导 + 数据经过 OFDM/OFDMA 与 MIMO，从天线辐射出去。</p></div>
+        </div>
+        <div class="journey-arrow" aria-hidden="true">→</div>
+        <div class="journey-step">
+          <span class="journey-no">5</span>
+          <div><strong>ACK / BA 闭环</strong><p>接收正确才确认；失败按退避规则重试。上层只看到最终结果。</p></div>
+        </div>
+      </div>
+
+      <div class="protocol-callouts">
+        <div><span class="callout-icon">≠</span><p><strong>Wi-Fi ≠ TCP/IP。</strong> 802.11 不负责端到端可靠交付；TCP 的重传和 Wi-Fi 的链路重传是两层不同的机制，可能叠在一起。</p></div>
+        <div><span class="callout-icon">⇄</span><p><strong>MSDU 与 MPDU 不是同一个东西。</strong> MSDU 是 MAC 服务的载荷；MPDU 是加上 MAC 头和 FCS 的帧。聚合后还能形成 A-MSDU / A-MPDU。</p></div>
+        <div><span class="callout-icon">!</span><p><strong>广播通常没有 ACK。</strong> 组播/广播不能被普通 ACK 可靠确认；这也是很多广播流量更“脆”的原因之一。</p></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         07 PROTOCOL MAP / EXTENSIONS
+    ============================================================ -->
+    <section class="section section-extensions" id="extensions">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>07</span> PROTOCOL MAP</div>
+          <h2>一条入网流程之外，还有这些协议面</h2>
+        </div>
+        <p>
+          前面的实验把“竞争 → 帧 → 多用户 → 可靠传输 → 入网”串了起来，但 802.11 还包括帧家族、聚合、省电、漫游、完整安全、PHY 速率与 MLO。
+          这一节先给出一张可继续深入的地图；正文中的协议缩写可以点开术语卡。
+        </p>
+      </div>
+
+      <div class="extension-grid">
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.1</span><span class="extension-kicker">FRAME FAMILIES</span></div>
+          <h3>帧不只有你点过的那 6 种</h3>
+          <p>MAC 帧分管理、控制、数据三大类，每类下还有大量 subtype。帧字段实验只挑了最常用的 6 种。</p>
+          <ul class="extension-list">
+            <li><strong>管理帧</strong>：Beacon、Probe、Authentication、Association、Action、(Re)Association、Deauth/Disassoc。</li>
+            <li><strong>控制帧</strong>：RTS、CTS、ACK、Block Ack/Request、PS-Poll、Trigger、NDP Announcement。</li>
+            <li><strong>数据帧</strong>：Data、QoS Data、Null、QoS Null；可再聚合为 A-MSDU/A-MPDU。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#frames">帧字段解剖</a><a href="#air">RTS/CTS 场景</a></div>
+        </article>
+
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.2</span><span class="extension-kicker">AGGREGATION &amp; RETRY</span></div>
+          <h3>A-MSDU 和 A-MPDU 不是同一种聚合</h3>
+          <p>A-MSDU 把多个 MSDU 装进一个 MPDU，减少 MAC 头开销；A-MPDU 聚合多个各自带 FCS 的 MPDU，配合 Block Ack 做逐 MPDU 确认与重传。</p>
+          <ul class="extension-list">
+            <li><strong>错误粒度</strong>：A-MSDU 通常整体校验，出错时恢复粒度较粗；A-MPDU 可只重传缺失 MPDU。</li>
+            <li><strong>BA 流程</strong>：ADDBA 建立 agreement，BAR 可请求 BA；压缩位图常见 64 个 MPDU。</li>
+            <li><strong>取舍</strong>：聚合降低开销，但增加缓冲、时延和对信道质量的依赖。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#reliability">Block Ack 实验</a><a href="#frames">MPDU/FCS</a></div>
+        </article>
+
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.3</span><span class="extension-kicker">POWER SAVE</span></div>
+          <h3>STA 睡觉时，帧去了哪里？</h3>
+          <p>AP 可以为睡眠 STA 缓存帧，在 Beacon 的 TIM/DTIM 中指示。STA 醒来后可用 PS-Poll 或 U-APSD 取帧；TWT 则提前约定唤醒时间。</p>
+          <ul class="extension-list">
+            <li><strong>传统 PS</strong>：TIM 指示单播缓存，DTIM 还关系到组播；PS-Poll 取帧。</li>
+            <li><strong>WMM-PS / U-APSD</strong>：用触发帧开启服务期，减少轮询开销。</li>
+            <li><strong>TWT</strong>：Wi-Fi 6 的调度式唤醒，适合 IoT；省电与延迟要权衡。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#stage-scan">Beacon</a><a href="#stage-assoc">AID</a></div>
+        </article>
+
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.4</span><span class="extension-kicker">ROAMING</span></div>
+          <h3>漫游不是“再扫描一次”这么简单</h3>
+          <p>STA 可能在信号变差时重关联到另一个 AP。802.11k 提供邻居报告，802.11v 提供 BSS Transition Management，802.11r 提供快速 BSS 切换；FILS/PMKSA/OKC 也可能参与加速。</p>
+          <ul class="extension-list">
+            <li><strong>扫描/k/v/r</strong>：先发现候选、再决定切换、再缩短认证/密钥往返。</li>
+            <li><strong>安全上下文</strong>：没有缓存的 PMKSA/快速切换能力，重关联可能伴随完整认证。</li>
+            <li><strong>边界</strong>：漫游决策通常由客户端和 AP/控制器策略共同影响，不是单一帧。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#stage-assoc">关联</a><a href="#stage-security">安全协商</a></div>
+        </article>
+
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.5</span><span class="extension-kicker">SECURITY PANORAMA</span></div>
+          <h3>WPA3 只是安全版图的一块</h3>
+          <p>从开放网络、WPA2-PSK/Enterprise 到 WPA3-SAE/OWE、PMF、CCMP/GCMP，安全机制分别解决“身份、密钥、完整性、管理帧保护”等不同问题。</p>
+          <ul class="extension-list">
+            <li><strong>认证顺序</strong>：SAE 在关联前，4-way 通常在关联后；Enterprise 先 EAP 再进入密钥协商。</li>
+            <li><strong>保护范围</strong>：PMF 保护部分管理帧；数据加密靠 CCMP/GCMP，二者不是同一层。</li>
+            <li><strong>不要混淆</strong>：WPA3 是 Wi-Fi Alliance 认证项目；SAE/RSNA 是 802.11 机制。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#stage-auth">认证</a><a href="#stage-security">安全协商</a></div>
+        </article>
+
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.6</span><span class="extension-kicker">PHY &amp; RATE</span></div>
+          <h3>“速率”不是只看一个数字</h3>
+          <p>PHY 速率由带宽、MCS、GI、空间流、编码等共同决定；OFDM/OFDMA 负责子载波结构，MIMO 负责空间维度，LDPC/BCC 负责纠错。</p>
+          <ul class="extension-list">
+            <li><strong>MCS + GI + SS + 带宽</strong>：任何一项变化，实际速率都会变。</li>
+            <li><strong>高阶调制</strong>：4096-QAM 对 SNR/EVM 更敏感；RSSI 强不代表 EVM 好。</li>
+            <li><strong>Wi-Fi 7</strong>：320 MHz、preamble puncturing、MRU、16 SS 都有适用条件。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#multiuser">OFDMA/MIMO</a><a href="#standards">标准边界</a></div>
+        </article>
+
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.7</span><span class="extension-kicker">WI-FI 7 / MLO</span></div>
+          <h3>MLO 不是信道绑定</h3>
+          <p>MLO 让一个 MLD 同时使用多条链路（例如 2.4/5/6 GHz），可以聚合、切换或冗余；每条链路有自己的 PHY，但共享上层的 MLD 逻辑。</p>
+          <ul class="extension-list">
+            <li><strong>MLD</strong>：跨链路的逻辑设备；不是单条链路或单个 BSSID。</li>
+            <li><strong>EMLSR</strong>：让设备在不同链路上动态切换监听/收发，具体能力看设备。</li>
+            <li><strong>边界</strong>：TID-to-link 映射、链路失败恢复等完整状态机不在本页展开。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#multiuser">Wi-Fi 7 多用户</a><a href="#standards">EHT 来源</a></div>
+        </article>
+
+        <article class="extension-card">
+          <div class="extension-card-head"><span class="extension-no">06.8</span><span class="extension-kicker">QOS &amp; SCHEDULING</span></div>
+          <h3>QoS 是优先级，不是保证</h3>
+          <p>WMM/EDCA 用 TID、AC、AIFS、CW、TXOP 组织优先级；AP 还可以用 Trigger/OFDMA 调度上行。高优先级持续饱和时，低优先级可能饥饿。</p>
+          <ul class="extension-list">
+            <li><strong>EDCA</strong>：每 AC 独立竞争；不是硬性时延/带宽预留。</li>
+            <li><strong>调度</strong>：OFDMA/Trigger 把上行竞争改为 AP 调度，但调度策略由 AP 实现。</li>
+            <li><strong>省电</strong>：TWT/PS 会改变唤醒和调度机会，影响时延与功耗。</li>
+          </ul>
+          <div class="extension-links">已看到：<a href="#air">EDCA</a><a href="#multiuser">Trigger/OFDMA</a></div>
+        </article>
+      </div>
+
+      <div class="generation-panel">
+        <div class="stack-head">
+          <span class="panel-label">代际与修订 / GENERATIONS &amp; AMENDMENTS</span>
+          <span class="source-pill">不要把品牌代际和 IEEE 修订混为一谈</span>
+        </div>
+        <div class="generation-table">
+          <div class="generation-row generation-head"><span>名称</span><span>PHY / MAC 重点</span><span>本页对应</span></div>
+          <div class="generation-row"><strong>802.11a / g</strong><span>OFDM；5 GHz / 2.4 GHz</span><span>OFDM 基础</span></div>
+          <div class="generation-row"><strong>802.11b</strong><span>2.4 GHz DSSS；SIFS/slot 与 OFDM 不同</span><span>参数边界</span></div>
+          <div class="generation-row"><strong>802.11n / Wi-Fi 4</strong><span>HT；MIMO、40 MHz、A-MPDU</span><span>MIMO/聚合</span></div>
+          <div class="generation-row"><strong>802.11ac / Wi-Fi 5</strong><span>VHT；5 GHz、更宽信道、DL MU-MIMO</span><span>MU-MIMO</span></div>
+          <div class="generation-row"><strong>802.11ax / Wi-Fi 6 / 6E</strong><span>HE；OFDMA、TWT、BSS Color、6 GHz</span><span>OFDMA/省电</span></div>
+          <div class="generation-row"><strong>802.11be / Wi-Fi 7</strong><span>EHT；320 MHz、4096-QAM、MRU、MLO、16 SS</span><span>Wi-Fi 7 卡片</span></div>
+          <div class="generation-row"><strong>802.11bn / Wi-Fi 8</strong><span>开发中；不要当成已定稿特性</span><span>仅作路线图</span></div>
+        </div>
+        <p class="generation-note">802.11e（QoS）、802.11i（RSNA）、802.11k/v/r（漫游）、802.11w（PMF）、802.11s（Mesh）等是修订/补充，不等同于 Wi-Fi 代际品牌。802.11bn 的最终特性以正式标准为准。</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         08 STANDARDS / SOURCES
+    ============================================================ -->
+    <section class="section section-standards" id="standards">
+      <div class="section-heading">
+        <div>
+          <div class="section-index"><span>08</span> SOURCE &amp; SCOPE</div>
+          <h2>标准出处与教学边界</h2>
+        </div>
+        <p>
+          本页把“标准规定的事实”“为教学做的可视化”和“可选项/实现差异”分开写。
+          标准原文需要购买或通过 IEEE GET 获取；下面的链接用于继续核对，不代替标准。
+        </p>
+      </div>
+
+      <div class="standards-grid">
+        <div class="sources-card">
+          <div class="stack-head">
+            <span class="panel-label">PRIMARY / 标准与权威组织</span>
+            <span class="source-pill">可继续核对</span>
+          </div>
+          <ol class="source-list">
+            <li>
+              <span class="source-no">01</span>
+              <div>
+                <a href="https://standards.ieee.org/ieee/802.11/10548/" target="_blank" rel="noreferrer">IEEE Std 802.11-2024</a>
+                <p>基础标准。MAC 帧格式（Clause 9）、MAC 过程（Clause 10）；本页的通用 MAC 头、DCF/EDCA、ACK、地址规则以此为准。</p>
+              </div>
+            </li>
+            <li>
+              <span class="source-no">02</span>
+              <div>
+                <a href="https://standards.ieee.org/ieee/802.11be/7516" target="_blank" rel="noreferrer">IEEE Std 802.11be-2024（EHT / Wi-Fi 7）</a>
+                <p>802.11be 修订：EHT MAC 与 PHY。2025-07-22 发布。用于 320 MHz、4096-QAM、Multi-RU、16 空间流、MLO、EHT PPDU 等表述。</p>
+              </div>
+            </li>
+            <li>
+              <span class="source-no">03</span>
+              <div>
+                <a href="https://ieeexplore.ieee.org/document/9442429" target="_blank" rel="noreferrer">IEEE Std 802.11ax-2021（HE / Wi-Fi 6）</a>
+                <p>OFDMA、Trigger frame、UL/DL MU-MIMO、Multi-STA Block Ack 等机制的标准修订。页面明确区分 Wi-Fi 6 引入与 Wi-Fi 7 扩展。</p>
+              </div>
+            </li>
+            <li>
+              <span class="source-no">04</span>
+              <div>
+                <a href="https://www.ieee802.org/11/" target="_blank" rel="noreferrer">IEEE 802.11 Working Group</a>
+                <p>标准项目状态、TGax / TGbe 文档与时间线。可用它核对某个特性是否已进入正式标准，而不是草案讨论稿。</p>
+              </div>
+            </li>
+            <li>
+              <span class="source-no">05</span>
+              <div>
+                <a href="https://www.wi-fi.org/file/wi-fi-certified-7-technology-overview" target="_blank" rel="noreferrer">Wi-Fi Alliance · Wi-Fi CERTIFIED 7 Technology Overview</a>
+                <p>Wi-Fi 7 认证项目的技术概述。区分 IEEE 技术标准与 Wi-Fi Alliance 的认证/代际品牌。</p>
+              </div>
+            </li>
+            <li>
+              <span class="source-no">06</span>
+              <div>
+                <a href="https://arxiv.org/abs/2007.13401" target="_blank" rel="noreferrer">Deng et al. · IEEE 802.11be – Wi-Fi 7: New Challenges and Opportunities</a>
+                <p>IEEE Communications Surveys &amp; Tutorials 接收的 EHT 综述（arXiv 预印本）。用于理解多 RU、带宽、MIMO 与前导设计背景；综述中的“候选方案”不等于最终标准取舍。</p>
+              </div>
+            </li>
+            <li>
+              <span class="source-no">07</span>
+              <div>
+                <a href="https://arxiv.org/abs/1702.05397" target="_blank" rel="noreferrer">Bellalta &amp; Kosek-Szott · AP-initiated Multi-User Transmissions in IEEE 802.11ax WLANs</a>
+                <p>用于 OFDMA/Trigger/多用户确认的机制梳理。属学术解释材料，具体字段仍以 802.11ax-2021 为准。</p>
+              </div>
+            </li>
+            <li>
+              <span class="source-no">08</span>
+              <div>
+                <a href="https://www.wi-fi.org/system/files/WPA3%20Specification%20v3.5.pdf" target="_blank" rel="noreferrer">Wi-Fi Alliance · WPA3 Specification v3.5</a>
+                <p>用于 SAE、PMF（WPA3-only / transition mode 的差别）、WPA3-Enterprise 192-bit 可选模式。安全机制的标准依据是 IEEE 802.11-2024 Clause 12（RSNA / 4-way handshake / CCMP / GCMP）；IEEE 802.1X 提供 EAPOL 认证框架。</p>
+              </div>
+            </li>
+          </ol>
+          <p class="source-footer">所有外部链接均为参考入口。IEEE 标准文本的版权归 IEEE 所有；请通过 IEEE GET / 订阅或您的机构访问正文。</p>
+        </div>
+
+        <div class="scope-card">
+          <div class="stack-head">
+            <span class="panel-label">教学仿真做了什么 / 没做什么</span>
+            <span class="source-pill">重要</span>
+          </div>
+          <div class="scope-list">
+            <div class="scope-item">
+              <span class="scope-status scope-ok">已按标准表述</span>
+              <div><strong>MAC 帧字段与地址规则</strong><p>Frame Control、Duration/ID、Addr1–3、Sequence Control、QoS Control、FCS 的字段与实际示例。控制帧只保留其真实存在的字段。</p></div>
+            </div>
+            <div class="scope-item">
+              <span class="scope-status scope-ok">已按标准表述</span>
+              <div><strong>竞争与确认机制</strong><p>CCA、DIFS/AIFS、随机退避、CW 增长、SIFS、ACK 超时、RTS/CTS 与 NAV、Block Ack 位图与重传。</p></div>
+            </div>
+            <div class="scope-item">
+              <span class="scope-status scope-limited">教学时间轴</span>
+              <div><strong>微秒标注但按比例压缩</strong><p>帧的显示长度做了可视化拉伸；页面中的 µs 数值用于说明关系，不应当作某款芯片的真实抓包时序。</p></div>
+            </div>
+            <div class="scope-item">
+              <span class="scope-status scope-limited">简化</span>
+              <div><strong>参数取常见 5 GHz 参考</strong><p>SIFS 16 µs、slot 9 µs、DIFS 34 µs 是常见 OFDM 参考值；具体 PHY、频段、法规与厂商实现可能不同。页面已把 QoS/EDCA 与 legacy DCF 分开。</p></div>
+            </div>
+            <div class="scope-item">
+              <span class="scope-status scope-limited">示意</span>
+              <div><strong>RU 组合与滑窗格数</strong><p>OFDMA 图用可读的简化 RU 布局；Block Ack 实验用 12 格代表经典 64 位窗口。实际 RU Allocation 表和帧参数以标准 / 抓包为准。</p></div>
+            </div>
+            <div class="scope-item">
+              <span class="scope-status scope-limited">未展开</span>
+              <div><strong>安全、调度算法与完整 MLO 状态机</strong><p>05 已展开认证顺序、4-way handshake 与数据帧保护；更深的 WPA3 密钥派生细节、AP 调度器实现、完整 EHT-SIG 位级编码和 MLO 链路状态机不在本页范围。</p></div>
+            </div>
+            <div class="scope-item">
+              <span class="scope-status scope-limited">教学顺序</span>
+              <div><strong>入网流程按常见路径讲解</strong><p>WPA2/WPA3-Personal 与 Enterprise 的常见顺序；FILS、快速漫游、多链路切换等优化路径未展开。术语卡是概念摘要，精确字段与状态机以标准正文为准。</p></div>
+            </div>
+          </div>
+          <div class="source-footer">
+            <strong>读法建议：</strong>把本页当作“地图 + 可操作模型”，遇到具体数值、位域、可选特性时回到标准条款。若页面与标准冲突，以标准为准。本页核对日期：2026-11-07。
+          </div>
+        </div>
+      </div>
+
+      <div class="final-note">
+        <span class="final-mark" aria-hidden="true">≋</span>
+        <div>
+          <h3>下一步，把它变成你的实验</h3>
+          <p>试试：在“正常竞争”里让别人先发；在 OFDMA 里关闭一个 STA，看频率块如何重新分配；在 Block Ack 里连续丢两帧，观察窗口为何停在最老的缺口。</p>
+        </div>
+        <div class="final-note-actions">
+          <a class="button button-ghost" href="qa.html">翻阅问答笔记 <span aria-hidden="true">↗</span></a>
+          <a class="button button-ghost" href="#air">回到实验台 <span aria-hidden="true">↖</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span class="brand-mark small" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M7 24c5.3-11 20.7-11 26 0M12 29c3.7-7 12.3-7 16 0M18 34c1.2-2.2 2.8-2.2 4 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </span>
+      <div><strong>AIRLAB</strong><p>一个帮助你理解 802.11 空口行为的本地交互实验室。</p></div>
+    </div>
+    <div class="footer-meta">
+      <span>标准依据：IEEE 802.11-2024 / 802.11ax-2021 / 802.11be-2024</span>
+      <span class="footer-sep"></span>
+      <span>教学仿真，非官方标准或抓包工具</span>
+    </div>
+    <div class="footer-links">
+      <a href="#extensions">协议全景</a>
+      <a href="#standards">标准出处</a>
+      <a href="qa.html">协议问答</a>
+    </div>
+    <a href="#top" class="back-top">回到顶部 ↑</a>
+  </footer>
+
+  <button class="glossary-fab" type="button" data-open-glossary aria-label="打开术语表">术语 <span aria-hidden="true">?</span></button>
+
+  <div class="term-overlay" id="termOverlay" hidden>
+    <div class="term-backdrop" data-term-dismiss aria-hidden="true"></div>
+    <section class="term-panel" id="termPanel" role="dialog" aria-modal="true" aria-labelledby="termPanelTitle" tabindex="-1">
+      <header class="term-panel-head">
+        <button class="term-back" id="termBackBtn" type="button">← 返回</button>
+        <div class="term-heading">
+          <span class="term-kicker" id="termPanelKicker">GLOSSARY / 术语</span>
+          <h2 id="termPanelTitle">术语表</h2>
+        </div>
+        <button class="term-close" id="termCloseBtn" type="button" aria-label="关闭术语表">×</button>
+      </header>
+      <div class="term-panel-body" id="termBody"></div>
+      <footer class="term-panel-foot">
+        <span>术语卡是学习摘要；具体字段、状态机和取值以 IEEE 802.11 标准正文为准。</span>
+        <span class="mono">802.11-2024 / ax-2021 / be-2024</span>
+      </footer>
+    </section>
+  </div>
+
+  <noscript>
+    <div class="noscript">这个实验室需要启用 JavaScript 才能播放空口动画和拆解字段。</div>
+  </noscript>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
